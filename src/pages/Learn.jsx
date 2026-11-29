@@ -1,21 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, X, ChevronDown, ChevronUp } from 'lucide-react';
-import { assignments } from '../data/Data';
+import { api } from '../lib/apiClient';
+import { topicIcon } from '../lib/topicIcons';
 import './Learn.css';
-
-function normalizeBlank(value) {
-  return String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
-}
-
-function persistAttempt(attemptId, attemptData) {
-  try {
-    localStorage.setItem(attemptId, JSON.stringify(attemptData));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 function hashString(s) {
   let h = 2166136261;
@@ -37,9 +25,9 @@ function mulberry32(seed) {
   };
 }
 
-function shuffledPairRights(question) {
-  const rights = question.pairs.map((p) => p.right);
-  const rand = mulberry32(hashString(question.question));
+function shuffledPairRights(pairs) {
+  const rights = pairs.map((pair) => pair.right);
+  const rand = mulberry32(hashString(pairs.map((pair) => pair.left).join('|')));
   for (let i = rights.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [rights[i], rights[j]] = [rights[j], rights[i]];
@@ -47,154 +35,184 @@ function shuffledPairRights(question) {
   return rights;
 }
 
-function gradeQuestion(question, selected, matchMap) {
-  if (question.type === 'matching') {
-    const total = question.pairs.length;
-    const rows = question.pairs.map((p) => {
-      const picked = matchMap[p.left] ?? '';
-      const ok = picked !== '' && picked === p.right;
-      return { left: p.left, picked, expected: p.right, ok };
-    });
-    const correct = rows.filter((r) => r.ok).length;
-    return { credit: total === 0 ? 0 : correct / total, rows };
-  }
-  if (question.type === 'fill_blank') {
-    const norm = normalizeBlank(selected);
-    const accepted = [question.answer, ...(question.acceptedAnswers || [])].map(normalizeBlank);
-    const ok = norm.length > 0 && accepted.includes(norm);
-    return { credit: ok ? 1 : 0, rows: null };
-  }
-  const ok = selected === question.answer;
-  return { credit: ok ? 1 : 0, rows: null };
-}
-
-function summarizeMatch(grade, total) {
-  const correct = grade.rows ? grade.rows.filter((r) => r.ok).length : 0;
-  return `${correct}/${total} pairs`;
-}
-
 export default function Learn() {
   const { lessonId } = useParams();
   const navigate = useNavigate();
 
-  const assignment = assignments[lessonId];
-  const topic = assignment?.topic;
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
 
   const [phase, setPhase] = useState('study');
   const [currentQ, setCurrentQ] = useState(0);
   const [selected, setSelected] = useState(null);
   const [matchMap, setMatchMap] = useState({});
   const [checked, setChecked] = useState(false);
-  const [answers, setAnswers] = useState([]);
+  const [feedback, setFeedback] = useState(null);
+  const [submissions, setSubmissions] = useState([]);
   const [expandedConcept, setExpandedConcept] = useState(0);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!assignment) navigate('/library');
-  }, [assignment, navigate]);
+    let cancelled = false;
+    api
+      .lesson(lessonId)
+      .then((payload) => {
+        if (cancelled) return;
+        setData({ ...payload, topic: { ...payload.topic, icon: topicIcon(payload.topic?.icon) } });
+        setPhase('study');
+        setCurrentQ(0);
+        setSelected(null);
+        setMatchMap({});
+        setChecked(false);
+        setFeedback(null);
+        setSubmissions([]);
+        setExpandedConcept(0);
+        setError('');
+        setStatus('ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err?.message || 'Could not load this lesson.');
+        setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lessonId]);
 
-  const totalQ = assignment ? assignment.questions.length : 0;
-  const q = assignment ? assignment.questions[currentQ] : null;
+  const questions = data?.questions || [];
+  const totalQ = questions.length;
+  const q = questions[currentQ] || null;
 
-  const shuffledRights = useMemo(() => {
-    if (!q || q.type !== 'matching') return [];
-    return shuffledPairRights(q);
-  }, [q]);
+  const shuffledRights = useMemo(
+    () => (q?.type === 'matching' && Array.isArray(q.pairs) ? shuffledPairRights(q.pairs) : []),
+    [q]
+  );
 
-  if (!assignment) return null;
+  if (status === 'loading') {
+    return (
+      <div className="learn-page">
+        <div className="lib-empty">Loading lesson…</div>
+      </div>
+    );
+  }
 
-  const grade = gradeQuestion(q, selected, matchMap);
-  const isCorrect = grade.credit === 1;
-  const isPartial = grade.credit > 0 && grade.credit < 1;
+  if (status === 'error') {
+    return (
+      <div className="learn-page">
+        <div className="lib-empty">{error}</div>
+        <button className="back-btn" onClick={() => navigate('/library')}>
+          <ArrowLeft size={18} /> Back to Library
+        </button>
+      </div>
+    );
+  }
+
+  if (!data || !q) {
+    return (
+      <div className="learn-page">
+        <div className="lib-empty">This lesson has no questions yet.</div>
+        <button className="back-btn" onClick={() => navigate('/library')}>
+          <ArrowLeft size={18} /> Back to Library
+        </button>
+      </div>
+    );
+  }
+
+  const topic = data.topic;
+  const lesson = data.lesson;
+
   const canCheck =
     q.type === 'matching'
-      ? q.pairs.every((p) => matchMap[p.left])
+      ? (q.pairs || []).every((pair) => matchMap[pair.left])
       : q.type === 'fill_blank'
-        ? normalizeBlank(selected).length > 0
+        ? String(selected ?? '').trim().length > 0
         : !!selected;
-  const progressPct = phase === 'study' ? 0 : ((currentQ + (checked ? 1 : 0)) / totalQ) * 100;
 
-  function buildAnswerRecord() {
-    const g = gradeQuestion(q, selected, matchMap);
-    const base = {
-      question: q.question,
-      type: q.type || 'multiple_choice',
-      explanation: q.explanation,
-    };
+  const progressPct = phase === 'study' ? 0 : ((currentQ + (checked ? 1 : 0)) / Math.max(totalQ, 1)) * 100;
+
+  const credit = feedback?.credit ?? 0;
+  const isCorrect = credit === 1;
+  const isPartial = credit > 0 && credit < 1;
+  const verdictClass = isCorrect ? 'correct' : isPartial ? 'partial' : 'wrong';
+  const verdictText = isCorrect
+    ? 'Correct'
+    : isPartial
+      ? `Partially correct (${(feedback?.rows || []).filter((row) => row.ok).length}/${(q.pairs || []).length} pairs)`
+      : 'Not quite';
+
+  const options =
+    q.type === 'true_false' && !Array.isArray(q.options) ? ['True', 'False'] : q.options || [];
+
+  function buildSubmission() {
     if (q.type === 'matching') {
       return {
-        ...base,
-        selected: summarizeMatch(g, q.pairs.length),
-        correct: `${q.pairs.length}/${q.pairs.length} pairs`,
-        credit: g.credit,
-        isCorrect: g.credit === 1,
-        options: null,
-        rows: g.rows,
+        questionId: q.id,
+        rows: (q.pairs || []).map((pair) => ({ left: pair.left, picked: matchMap[pair.left] || '' })),
       };
     }
-    const displaySelected = q.type === 'fill_blank' ? String(selected ?? '').trim() : selected;
-    return {
-      ...base,
-      selected: displaySelected,
-      correct: q.answer,
-      credit: g.credit,
-      isCorrect: g.credit === 1,
-      options: q.options ?? null,
-      rows: null,
-    };
+    return { questionId: q.id, selected: selected == null ? '' : selected };
   }
 
-  function handleCheck() {
-    if (!canCheck) return;
-    setChecked(true);
-    setAnswers((prev) => [...prev, buildAnswerRecord()]);
+  async function handleCheck() {
+    if (!canCheck || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const submission = buildSubmission();
+      const result = await api.check({ lessonId, ...submission });
+      setFeedback(result.feedback);
+      setChecked(true);
+      setSubmissions((prev) => [...prev, submission]);
+    } catch (err) {
+      setError(err?.message || 'Could not check that answer.');
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function handleNext() {
+  async function handleNext() {
+    if (busy) return;
     if (currentQ + 1 >= totalQ) {
-      const lastAnswer = buildAnswerRecord();
-      const alreadySaved = answers.some((a) => a.question === q.question);
-      const finalAnswers = alreadySaved ? answers : [...answers, lastAnswer];
-      const attemptId = `attempt-${Date.now()}`;
-      const attemptData = {
-        id: attemptId,
-        lessonId,
-        lessonTitle: assignment.title,
-        topicName: topic.name,
-        topicColor: topic.color,
-        difficulty: assignment.difficulty,
-        answers: finalAnswers,
-        timestamp: new Date().toISOString(),
-      };
-      persistAttempt(attemptId, attemptData);
-      navigate(`/results/${attemptId}`, { state: { attempt: attemptData } });
-    } else {
-      setCurrentQ((c) => c + 1);
-      setSelected(null);
-      setMatchMap({});
-      setChecked(false);
+      setBusy(true);
+      setError('');
+      try {
+        const result = await api.submitAttempt({ lessonId, answers: submissions });
+        navigate(`/results/${result.attempt.id}`, { replace: true });
+      } catch (err) {
+        setError(err?.message || 'Could not save your attempt.');
+        setBusy(false);
+      }
+      return;
     }
+    setCurrentQ((value) => value + 1);
+    setSelected(null);
+    setMatchMap({});
+    setChecked(false);
+    setFeedback(null);
   }
 
   function renderQuestionBody() {
     if (q.type === 'matching') {
       return (
         <div className="match-list">
-          {q.pairs.map((p) => {
-            const row = checked ? grade.rows.find((r) => r.left === p.left) : null;
+          {(q.pairs || []).map((pair) => {
+            const row = checked ? feedback?.rows?.find((item) => item.left === pair.left) : null;
             const cls = 'match-row' + (checked ? (row && row.ok ? ' correct' : ' wrong') : '');
             return (
-              <div key={p.left} className={cls}>
-                <span className="match-left">{p.left}</span>
+              <div key={pair.left} className={cls}>
+                <span className="match-left">{pair.left}</span>
                 <select
                   className="match-select"
-                  value={matchMap[p.left] ?? ''}
+                  value={matchMap[pair.left] ?? ''}
                   disabled={checked}
-                  onChange={(e) => !checked && setMatchMap((m) => ({ ...m, [p.left]: e.target.value }))}
-                  aria-label={`Match for ${p.left}`}
+                  onChange={(e) => !checked && setMatchMap((map) => ({ ...map, [pair.left]: e.target.value }))}
+                  aria-label={`Match for ${pair.left}`}
                 >
                   <option value="" disabled>Pick a match…</option>
-                  {shuffledRights.map((r) => (
-                    <option key={r} value={r}>{r}</option>
+                  {shuffledRights.map((right) => (
+                    <option key={right} value={right}>{right}</option>
                   ))}
                 </select>
                 {checked && row && (row.ok
@@ -229,12 +247,12 @@ export default function Learn() {
 
     return (
       <div className="options-list">
-        {q.options.map((opt, i) => {
+        {options.map((option, i) => {
           let cls = 'option-btn';
           if (checked) {
-            if (opt === q.answer) cls += ' correct';
-            else if (opt === selected && !isCorrect) cls += ' wrong';
-          } else if (opt === selected) {
+            if (feedback?.correct === option) cls += ' correct';
+            else if (option === selected && !isCorrect) cls += ' wrong';
+          } else if (option === selected) {
             cls += ' selected';
           }
 
@@ -242,26 +260,19 @@ export default function Learn() {
             <button
               key={i}
               className={cls}
-              onClick={() => !checked && setSelected(opt)}
+              onClick={() => !checked && setSelected(option)}
               disabled={checked}
             >
               <span className="option-letter">{String.fromCharCode(65 + i)}</span>
-              <span className="option-text">{opt}</span>
-              {checked && opt === q.answer && <Check size={18} className="option-icon" />}
-              {checked && opt === selected && !isCorrect && <X size={18} className="option-icon" />}
+              <span className="option-text">{option}</span>
+              {checked && feedback?.correct === option && <Check size={18} className="option-icon" />}
+              {checked && option === selected && !isCorrect && <X size={18} className="option-icon" />}
             </button>
           );
         })}
       </div>
     );
   }
-
-  const verdictClass = isCorrect ? 'correct' : isPartial ? 'partial' : 'wrong';
-  const verdictText = isCorrect
-    ? 'Correct'
-    : isPartial
-      ? `Partially correct (${grade.rows.filter((r) => r.ok).length}/${q.pairs.length} pairs)`
-      : 'Not quite';
 
   return (
     <div className="learn-page">
@@ -272,10 +283,10 @@ export default function Learn() {
         </button>
         <div className="learn-topbar-info">
           <span className="learn-topic-badge" style={{ background: `color-mix(in srgb, ${topic.color} 14%, transparent)`, color: topic.color }}>
-            <span className="badge-icon" style={{ color: topic.color }}><topic.icon size={14}/></span>
+            <span className="badge-icon" style={{ color: topic.color }}><topic.icon size={14} /></span>
             {topic.name}
           </span>
-          <span className="learn-lesson-title">{assignment.title}</span>
+          <span className="learn-lesson-title">{lesson.title}</span>
         </div>
         <span className="learn-counter">
           {phase === 'study' ? 'Study Material' : `${currentQ + 1} / ${totalQ}`}
@@ -296,20 +307,20 @@ export default function Learn() {
       {phase === 'study' && (
         <div className="study-card">
           <div className="study-header">
-            <h1 className="study-title">{assignment.title}</h1>
+            <h1 className="study-title">{lesson.title}</h1>
             <span className="difficulty-badge" style={{ background: `color-mix(in srgb, ${topic.color} 14%, transparent)`, color: topic.color }}>
-              {assignment.difficulty}
+              {lesson.difficulty}
             </span>
           </div>
-          <p className="study-intro">{assignment.lesson.introduction}</p>
+          <p className="study-intro">{lesson.introduction}</p>
 
           <h3 className="concepts-heading">Key Concepts</h3>
           <div className="concepts-list">
-            {assignment.lesson.concepts.map((concept, i) => (
+            {(lesson.concepts || []).map((concept, i) => (
               <div
                 key={i}
                 className={`concept-item ${expandedConcept === i ? 'expanded' : ''}`}
-                >
+              >
                 <button
                   type="button"
                   className="concept-header"
@@ -317,20 +328,20 @@ export default function Learn() {
                   aria-controls={`concept-body-${i}`}
                   onClick={() => setExpandedConcept(expandedConcept === i ? -1 : i)}
                 >
-                    <span className="concept-bullet" style={{ background: topic.color }}></span>
-                    <span className="concept-title">{concept.title}</span>
-                    {expandedConcept === i ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+                  <span className="concept-bullet" style={{ background: topic.color }}></span>
+                  <span className="concept-title">{concept.title}</span>
+                  {expandedConcept === i ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
                 </button>
 
                 <div
                   id={`concept-body-${i}`}
                   className={`concept-body ${expandedConcept === i ? 'open' : ''}`}
                 >
-                    <div className="concept-body-inner">
+                  <div className="concept-body-inner">
                     <p className="concept-explanation">{concept.explanation}</p>
-                    </div>
+                  </div>
                 </div>
-                </div>
+              </div>
             ))}
           </div>
 
@@ -346,9 +357,9 @@ export default function Learn() {
 
       {phase === 'quiz' && (
         <div
-            className="question-card"
-            key={currentQ}
-            style={{ '--accent': topic.color }}
+          className="question-card"
+          key={currentQ}
+          style={{ '--accent': topic.color }}
         >
           <div className="question-number">Question {currentQ + 1}</div>
           <h2 className="question-text">{q.question}</h2>
@@ -357,14 +368,16 @@ export default function Learn() {
 
           {checked && !isCorrect && q.type === 'fill_blank' && (
             <div className="answer-reveal">
-              Correct answer: <strong>{q.answer}</strong>
+              Correct answer: <strong>{feedback?.correct}</strong>
             </div>
           )}
+
+          {error && <div className="answer-reveal">{error}</div>}
 
           {checked && (
             <div className={`explanation ${verdictClass}`} role="status">
               <strong>{verdictText}</strong>
-              <p>{q.explanation}</p>
+              <p>{feedback?.explanation}</p>
             </div>
           )}
 
@@ -373,18 +386,19 @@ export default function Learn() {
               <button
                 className="check-btn"
                 onClick={handleCheck}
-                disabled={!canCheck}
+                disabled={!canCheck || busy}
                 style={{ background: topic.color }}
               >
-                Check Answer
+                {busy ? 'Checking…' : 'Check Answer'}
               </button>
             ) : (
               <button
                 className="next-btn"
                 onClick={handleNext}
+                disabled={busy}
                 style={{ background: topic.color }}
               >
-                {currentQ + 1 >= totalQ ? 'See Results →' : 'Next Question →'}
+                {busy ? 'Saving…' : currentQ + 1 >= totalQ ? 'See Results →' : 'Next Question →'}
               </button>
             )}
           </div>

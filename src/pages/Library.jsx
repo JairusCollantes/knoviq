@@ -1,25 +1,80 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
-import { topics, lessons, topicById } from '../data/Data';
+import { api } from '../lib/apiClient';
+import { topicIcon } from '../lib/topicIcons';
 import ContinueCard from '../components/ContinueCard';
 import './Library.css';
 
+function pctOf(lesson) {
+  return lesson.total > 0 ? Math.round((lesson.progress / lesson.total) * 100) : 0;
+}
+
 export default function Library() {
   const [search, setSearch] = useState('');
-  const nextLesson = lessons
-    .filter((l) => l.progress < l.total)
-    .sort((a, b) => b.progress / b.total - a.progress / a.total)[0];
-  const nextTopic = nextLesson ? topicById(nextLesson.topicId) : null;
+  const [topics, setTopics] = useState([]);
+  const [lessons, setLessons] = useState([]);
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
 
-  const filteredTopics = topics
-    .map((t) => ({
-      ...t,
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.topics(), api.lessons()])
+      .then(([topicsData, lessonsData]) => {
+        if (cancelled) return;
+        setTopics(topicsData?.topics || []);
+        setLessons(lessonsData?.lessons || []);
+        setStatus('ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err?.message || 'Could not load your library.');
+        setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const topicsView = useMemo(
+    () => topics.map((topic) => ({ ...topic, icon: topicIcon(topic.icon) })),
+    [topics]
+  );
+
+  const nextLesson = useMemo(
+    () =>
+      lessons
+        .filter((lesson) => lesson.total > 0 && lesson.progress < lesson.total)
+        .sort((a, b) => b.progress / b.total - a.progress / a.total)[0] || null,
+    [lessons]
+  );
+  const nextTopic = nextLesson ? topicsView.find((topic) => topic.id === nextLesson.topicId) : null;
+
+  const filteredTopics = topicsView
+    .map((topic) => ({
+      ...topic,
       lessons: lessons.filter(
-        (l) => l.topicId === t.id && l.title.toLowerCase().includes(search.toLowerCase())
+        (lesson) =>
+          lesson.topicId === topic.id && lesson.title.toLowerCase().includes(search.toLowerCase())
       ),
     }))
-    .filter((t) => t.lessons.length > 0 || search === '');
+    .filter((topic) => topic.lessons.length > 0);
+
+  if (status === 'loading') {
+    return (
+      <div className="library">
+        <div className="lib-empty">Loading your library…</div>
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="library">
+        <div className="lib-empty">{error}</div>
+      </div>
+    );
+  }
 
   return (
     <div className="library">
@@ -28,7 +83,7 @@ export default function Library() {
         <p className="lib-subtitle">Pick up where you left off, or start something new.</p>
       </header>
 
-      {nextLesson && (
+      {nextLesson && nextTopic && (
         <section className="lib-continue" aria-label="Continue learning">
           <ContinueCard lesson={nextLesson} topic={nextTopic} />
         </section>
@@ -61,33 +116,29 @@ export default function Library() {
       </div>
 
       <div className="lib-topics">
-        {filteredTopics.map((t) => (
-          <div
-            key={t.id}
-            className="lib-topic-group"
-            style={{ '--topic-color': t.color }}
-          >
+        {filteredTopics.map((topic) => (
+          <div key={topic.id} className="lib-topic-group" style={{ '--topic-color': topic.color }}>
             <div className="lib-topic-header">
-              <span className="lib-topic-icon" style={{ color: t.color }}>
-                <t.icon />
+              <span className="lib-topic-icon" style={{ color: topic.color }}>
+                <topic.icon />
               </span>
-              <h2 className="lib-topic-name">{t.name}</h2>
+              <h2 className="lib-topic-name">{topic.name}</h2>
               <span className="lib-topic-count">
-                {t.lessons.length} {t.lessons.length === 1 ? 'lesson' : 'lessons'}
+                {topic.lessons.length} {topic.lessons.length === 1 ? 'lesson' : 'lessons'}
               </span>
             </div>
 
             <div className="lib-lesson-list">
-              {t.lessons.map((l) => {
-                const pct = Math.round((l.progress / l.total) * 100);
+              {topic.lessons.map((lesson) => {
+                const pct = pctOf(lesson);
                 return (
-                  <Link key={l.id} to={`/learn/${l.id}`} className="lib-lesson-row">
-                    <span className="lib-lesson-title">{l.title}</span>
+                  <Link key={lesson.id} to={`/learn/${lesson.id}`} className="lib-lesson-row">
+                    <span className="lib-lesson-title">{lesson.title}</span>
                     <span
                       className="lib-difficulty"
-                      style={{ background: `color-mix(in srgb, ${t.color} 14%, transparent)`, color: t.color }}
+                      style={{ background: `color-mix(in srgb, ${topic.color} 14%, transparent)`, color: topic.color }}
                     >
-                      {l.difficulty}
+                      {lesson.difficulty}
                     </span>
                     <div className="lib-lesson-progress">
                       <div
@@ -96,16 +147,16 @@ export default function Library() {
                         aria-valuenow={pct}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label={`${l.title} progress`}
+                        aria-label={`${lesson.title} progress`}
                       >
                         <div
                           className="lib-mini-fill"
                           aria-hidden="true"
-                          style={{ width: `${pct}%`, background: t.color }}
+                          style={{ width: `${pct}%`, background: topic.color }}
                         />
                       </div>
                       <span className="lib-lesson-score">
-                        {l.progress}/{l.total}
+                        {lesson.progress}/{lesson.total}
                       </span>
                     </div>
                   </Link>
@@ -115,12 +166,16 @@ export default function Library() {
           </div>
         ))}
 
-        {filteredTopics.length === 0 && (
-          <div className="lib-empty">
-            No lessons match "{search}"
-          </div>
+        {search !== '' && filteredTopics.length === 0 && (
+          <div className="lib-empty">No lessons match "{search}"</div>
         )}
       </div>
+
+      {lessons.length === 0 && (
+        <div className="lib-empty">
+          No lessons yet. Generate your first lesson to get started.
+        </div>
+      )}
 
       <button
         type="button"

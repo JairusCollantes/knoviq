@@ -104,6 +104,77 @@
   background: rgba(255, 46, 136, 0.12);
 }
 
+.profile-edit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  background: var(--surface);
+  border: 1px solid #262626;
+  border-radius: 20px;
+  padding: 1.25rem;
+  margin: -1rem 0 2rem;
+}
+
+.profile-edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #737373;
+}
+
+.profile-edit-field input,
+.profile-edit-field textarea {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #f5f5f5;
+  background: var(--surface-2);
+  border: 1px solid #262626;
+  border-radius: 12px;
+  padding: 0.55rem 0.75rem;
+  resize: vertical;
+}
+
+.profile-edit-field input:focus,
+.profile-edit-field textarea:focus {
+  outline: none;
+  border-color: rgba(255, 46, 136, 0.5);
+}
+
+.profile-edit-wide,
+.profile-edit-error,
+.profile-edit-actions {
+  grid-column: 1 / -1;
+}
+
+.profile-edit-error {
+  color: #ff6a6a;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.profile-edit-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.activity-link {
+  text-decoration: none;
+  color: inherit;
+  border-radius: 12px;
+  transition: background 0.18s ease;
+}
+
+.activity-link:hover {
+  background: var(--surface-2);
+}
+
 .prof-section {
   margin-bottom: 2rem;
 }

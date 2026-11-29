@@ -25,6 +25,11 @@ export const api = {
   },
   lesson: (id) => req(`/api/lessons/${id}`),
   generateLesson: (payload) => req('/api/lessons/generate', { method: 'POST', body: JSON.stringify(payload) }),
+  check: (payload) => req('/api/check', { method: 'POST', body: JSON.stringify(payload) }),
+  attempts: (params = {}) => {
+    const q = new URLSearchParams(params).toString();
+    return req(`/api/attempts${q ? `?${q}` : ''}`);
+  },
   submitAttempt: (payload) => req('/api/attempts', { method: 'POST', body: JSON.stringify(payload) }),
   attempt: (id) => req(`/api/attempts/${id}`),
   profile: () => req('/api/profile'),

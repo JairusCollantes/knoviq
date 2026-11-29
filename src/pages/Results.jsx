@@ -1,6 +1,8 @@
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, X, RotateCcw, LibraryBig } from 'lucide-react';
-import { demoTopic, demoLessonMeta, demoResult } from '../data/Data';
+import { api } from '../lib/apiClient';
+import { topicIcon } from '../lib/topicIcons';
 import './Results.css';
 
 function normalizeCredit(raw, isCorrect) {
@@ -56,38 +58,50 @@ function normalizeAttempt(raw) {
     });
   if (answers.length === 0) return null;
   return {
-    id: String(raw.id ?? 'attempt-unknown'),
-    lessonId: String(raw.lessonId ?? demoLessonMeta.lessonId),
-    lessonTitle: String(raw.lessonTitle ?? demoLessonMeta.lessonTitle),
-    topicName: String(raw.topicName ?? demoTopic.name).trim() || demoTopic.name,
-    topicColor: String(raw.topicColor ?? demoTopic.color),
-    difficulty: String(raw.difficulty ?? demoLessonMeta.difficulty),
+    id: String(raw.id ?? ''),
+    lessonId: String(raw.lessonId ?? ''),
+    lessonTitle: String(raw.lessonTitle ?? ''),
+    topicName: String(raw.topicName ?? '').trim() || 'Lesson',
+    topicColor: String(raw.topicColor ?? '#5f9de8'),
+    topicIcon: topicIcon(String(raw.topicIcon ?? 'BookOpen')),
+    difficulty: String(raw.difficulty ?? ''),
     answers,
-    timestamp: String(raw.timestamp ?? new Date().toISOString()),
   };
-}
-
-function loadAttempt(attemptId, stateAttempt) {
-  const fromState = normalizeAttempt(stateAttempt);
-  if (fromState) return { data: fromState, status: 'real' };
-  if (!attemptId) return { data: { ...demoResult }, status: 'demo' };
-  try {
-    const raw = localStorage.getItem(attemptId);
-    if (!raw) return { data: null, status: 'not-found' };
-    const parsed = JSON.parse(raw);
-    const normalized = normalizeAttempt(parsed);
-    if (!normalized) return { data: null, status: 'not-found' };
-    return { data: normalized, status: 'real' };
-  } catch {
-    return { data: null, status: 'not-found' };
-  }
 }
 
 export default function Results() {
   const { attemptId } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const { data, status } = loadAttempt(attemptId, location.state?.attempt);
+
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState('loading');
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .attempt(attemptId)
+      .then((payload) => {
+        if (cancelled) return;
+        const attempt = normalizeAttempt(payload?.attempt);
+        setData(attempt);
+        setStatus(attempt ? 'ready' : 'not-found');
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setStatus('not-found');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId]);
+
+  if (status === 'loading') {
+    return (
+      <div className="results">
+        <div className="lib-empty">Loading your results…</div>
+      </div>
+    );
+  }
 
   if (status === 'not-found' || !data) {
     return (
@@ -100,17 +114,9 @@ export default function Results() {
         <section className="not-found-card">
           <h2 className="not-found-title">Attempt not found</h2>
           <p className="not-found-text">
-            This attempt{attemptId ? ` (${attemptId})` : ''} isn&apos;t in this browser.
-            It may have been opened in another browser, in private mode, or after storage was cleared.
+            This attempt{attemptId ? ` (${attemptId})` : ''} doesn&apos;t exist or belongs to another account.
           </p>
           <div className="score-actions">
-            <button
-              className="check-btn"
-              style={{ background: demoTopic.color }}
-              onClick={() => navigate(`/learn/${demoLessonMeta.lessonId}`)}
-            >
-              <RotateCcw size={16} /> Retake Quiz
-            </button>
             <Link to="/library" className="ghost-btn">
               <LibraryBig size={16} /> Library
             </Link>
@@ -131,7 +137,7 @@ export default function Results() {
   const partialCount = data.answers.filter((a) => creditOf(a) > 0 && creditOf(a) < 1).length;
   const wrongCount = total - correctCount - partialCount;
   const pct = total === 0 ? 0 : Math.round((totalCredit / total) * 100);
-  const accent = data.topicColor || demoTopic.color;
+  const accent = data.topicColor;
 
   return (
     <div className="results">
@@ -140,23 +146,19 @@ export default function Results() {
         <p className="res-subtitle">Review your answers and keep the streak going.</p>
       </header>
 
-      {status === 'demo' && (
-        <div className="demo-banner">
-          Demo data — finish a quiz to see your own attempt here.
-        </div>
-      )}
-
       <section className="score-card">
         <div className="score-top">
           <span className="learn-topic-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
             <span className="badge-icon" style={{ color: accent }}>
-              <demoTopic.icon size={14} />
+              <data.topicIcon size={14} />
             </span>
             {data.topicName}
           </span>
-          <span className="difficulty-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
-            {data.difficulty}
-          </span>
+          {data.difficulty && (
+            <span className="difficulty-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
+              {data.difficulty}
+            </span>
+          )}
         </div>
 
         <h2 className="score-title">{data.lessonTitle}</h2>
@@ -204,13 +206,15 @@ export default function Results() {
         </div>
 
         <div className="score-actions">
-          <button
-            className="check-btn"
-            style={{ background: accent }}
-            onClick={() => navigate(`/learn/${data.lessonId}`)}
-          >
-            <RotateCcw size={16} /> Retake Quiz
-          </button>
+          {data.lessonId && (
+            <button
+              className="check-btn"
+              style={{ background: accent }}
+              onClick={() => navigate(`/learn/${data.lessonId}`)}
+            >
+              <RotateCcw size={16} /> Retake Quiz
+            </button>
+          )}
           <Link to="/library" className="ghost-btn">
             <LibraryBig size={16} /> Library
           </Link>
@@ -261,9 +265,11 @@ export default function Results() {
                   )}
                 </div>
               )}
-              <div className={`explanation ${verdict === 'good' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`}>
-                <p>{a.explanation}</p>
-              </div>
+              {a.explanation && (
+                <div className={`explanation ${verdict === 'good' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`}>
+                  <p>{a.explanation}</p>
+                </div>
+              )}
             </article>
             </li>
             );

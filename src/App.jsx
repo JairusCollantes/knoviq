@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import Navbar from './components/Navbar';
 import { DotBackgroundDemo } from './components/dot-background-demo';
 import { AuthProvider } from './context/AuthContext';
+import RequireAuth from './components/RequireAuth';
 import Landing, { LandingNav } from './pages/Landing';
 import Learn from './pages/Learn';
 import Library from './pages/Library';
@@ -23,11 +24,11 @@ function AppRoutes() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/dashboard" element={<Navigate to="/library" replace />} />
-          <Route path="/library" element={<Library />} />
-          <Route path="/learn/:lessonId" element={<Learn />} />
-          <Route path="/results" element={<Results />} />
-          <Route path="/results/:attemptId" element={<Results />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/library" element={<RequireAuth><Library /></RequireAuth>} />
+          <Route path="/learn/:lessonId" element={<RequireAuth><Learn /></RequireAuth>} />
+          <Route path="/results" element={<Navigate to="/library" replace />} />
+          <Route path="/results/:attemptId" element={<RequireAuth><Results /></RequireAuth>} />
+          <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="*" element={<NotFound />} />

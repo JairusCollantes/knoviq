@@ -24,7 +24,8 @@ export default async function handler(req, res) {
   const { data: questions, error: questionError } = await db
     .from('questions')
     .select('id, type, question, options, pairs, metadata')
-    .eq('lesson_id', id);
+    .eq('lesson_id', id)
+    .order('created_at');
 
   if (questionError) return fail(res, 500, questionError.message);
 

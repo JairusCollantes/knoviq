@@ -29,10 +29,9 @@ The goal is to make studying feel a little more interactive and less like starin
 - React
 - Vite
 - JavaScript
-- MongoDB
-- Node.js
-- Qwen API
-- Vercel
+- Vercel Functions
+- Supabase (Postgres + Auth + RLS)
+- Qwen via Groq (lesson generation, coming soon)
 - GitHub
 
 ### Note

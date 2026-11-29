@@ -1,14 +1,20 @@
 --Not Final some changes may occur
 
---Profile table with demo data
+--Profile table
 create table if not exists public.profiles (
     id uuid primary key references auth.users (id) on delete cascade,
-    name text not null default 'Raora Panthera',
-    handle text not null default '@raoraPanthera',
-    initials text not null default 'RP',
-    bio text not null default 'Learning Java, C++ and Calculus one quiz at a time.',
+    name text not null default '',
+    handle text not null default '',
+    initials text not null default '',
+    bio text not null default '',
     joined_at timestamptz not null default now()
 );
+
+-- Older installs may still carry the old demo defaults.
+alter table public.profiles alter column name set default '';
+alter table public.profiles alter column handle set default '';
+alter table public.profiles alter column initials set default '';
+alter table public.profiles alter column bio set default '';
 
 -- Topics table with demo data
 create table if not exists public.topics (
@@ -199,7 +205,13 @@ create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer
 set search_path = public as $$
 begin
-    insert into public.profiles (id) values (new.id) on conflict do nothing;
+    insert into public.profiles (id, name, handle)
+    values (
+        new.id,
+        coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
+        split_part(new.email, '@', 1)
+    )
+    on conflict (id) do nothing;
     return new;
 end;
 $$;

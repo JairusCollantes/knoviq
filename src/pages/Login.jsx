@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { AlertCircle, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import './Login.css';
 
@@ -268,7 +268,7 @@ export default function Login() {
           {!configured && (
             <p className="auth-notice" role="status">
               Accounts need <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>. The demo lessons still work without them.
+              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>. Set both to sign in.
             </p>
           )}
 
@@ -353,11 +353,6 @@ export default function Login() {
                 You’ll get a confirmation email before your account is active.
               </p>
             )}
-
-            <Link to="/library" className="auth__guest">
-              Browse the demo without an account
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
           </form>
         </section>
         {aside}

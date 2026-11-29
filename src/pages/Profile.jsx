@@ -1,9 +1,133 @@
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { user, lessons, recentActivity, stats, topicById, topicMastery } from '../data/Data';
+import { BookOpen, Flame, Target, Trophy } from 'lucide-react';
+import { api } from '../lib/apiClient';
+import { topicIcon } from '../lib/topicIcons';
 import './Profile.css';
 
+function initialsOf(profile, email) {
+  const source = profile?.name || email || '';
+  const parts = source.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+}
+
+function joinedLabel(createdAt) {
+  if (!createdAt) return '';
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+}
+
+function timeAgo(value) {
+  const then = new Date(value).getTime();
+  if (!Number.isFinite(then)) return '';
+  const minutes = Math.max(0, Math.round((Date.now() - then) / 60000));
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  return new Date(value).toLocaleDateString();
+}
+
 export default function Profile() {
-  const mastery = topicMastery();
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
+
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ name: '', handle: '', bio: '' });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .profile()
+      .then((payload) => {
+        if (cancelled) return;
+        setData(payload);
+        setStatus('ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err?.message || 'Could not load your profile.');
+        setStatus('error');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const profile = data?.profile;
+  const stats = data?.stats;
+  const mastery = useMemo(
+    () => (data?.mastery || []).map((entry) => ({ ...entry, icon: topicIcon(entry.icon) })),
+    [data]
+  );
+  const recentAttempts = data?.recentAttempts || [];
+  const email = data?.user?.email || '';
+
+  const statCards = useMemo(
+    () => [
+      { id: 'quizzes', icon: BookOpen, value: stats?.quizzes ?? 0, label: 'Quizzes taken' },
+      { id: 'avg', icon: Target, value: `${stats?.avgScore ?? 0}%`, label: 'Average score' },
+      { id: 'streak', icon: Flame, value: stats?.streak ?? 0, label: 'Day streak' },
+      { id: 'mastered', icon: Trophy, value: stats?.mastered ?? 0, label: 'Lessons mastered' },
+    ],
+    [stats]
+  );
+
+  function startEditing() {
+    setForm({
+      name: profile?.name || '',
+      handle: (profile?.handle || '').replace(/^@+/, ''),
+      bio: profile?.bio || '',
+    });
+    setEditing(true);
+    setError('');
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const result = await api.updateProfile(form);
+      setData((prev) => ({ ...prev, profile: result.profile }));
+      setEditing(false);
+    } catch (err) {
+      setError(err?.message || 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (status === 'loading') {
+    return (
+      <div className="profile">
+        <div className="lib-empty">Loading your profile…</div>
+      </div>
+    );
+  }
+
+  if (status === 'error' || !data) {
+    return (
+      <div className="profile">
+        <div className="lib-empty">{error}</div>
+      </div>
+    );
+  }
+
+  const name = profile?.name || 'Learner';
+  const joined = joinedLabel(profile?.joined_at);
+  const handleLabel = profile?.handle
+    ? profile.handle.startsWith('@')
+      ? profile.handle
+      : `@${profile.handle}`
+    : email;
 
   return (
     <div className="profile">
@@ -13,29 +137,74 @@ export default function Profile() {
       </header>
 
       <section className="profile-hero">
-        <div className="avatar">{user.initials}</div>
+        <div className="avatar">{initialsOf(profile, email)}</div>
         <div className="profile-info">
-          <h2 className="profile-name">{user.name}</h2>
-          <span className="profile-handle">{user.handle}</span>
-          <p className="profile-bio">{user.bio}</p>
-          <span className="profile-joined">Joined {user.joined}</span>
+          <h2 className="profile-name">{name}</h2>
+          <span className="profile-handle">{handleLabel}</span>
+          {profile?.bio && <p className="profile-bio">{profile.bio}</p>}
+          {joined && <span className="profile-joined">Joined {joined}</span>}
         </div>
-        <button
-          className="edit-btn"
-          type="button"
-          disabled
-          title="Profile editing is coming soon"
-        >
+        <button className="edit-btn" type="button" onClick={startEditing}>
           Edit
         </button>
       </section>
 
+      {editing && (
+        <form className="profile-edit" onSubmit={save}>
+          <label className="profile-edit-field">
+            <span>Name</span>
+            <input
+              type="text"
+              value={form.name}
+              maxLength={80}
+              onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+            />
+          </label>
+          <label className="profile-edit-field">
+            <span>Handle</span>
+            <input
+              type="text"
+              value={form.handle}
+              maxLength={40}
+              placeholder="your handle"
+              onChange={(e) => setForm((prev) => ({ ...prev, handle: e.target.value }))}
+            />
+          </label>
+          <label className="profile-edit-field profile-edit-wide">
+            <span>Bio</span>
+            <textarea
+              value={form.bio}
+              maxLength={280}
+              rows={3}
+              onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))}
+            />
+          </label>
+          {error && <p className="profile-edit-error">{error}</p>}
+          <div className="profile-edit-actions">
+            <button type="submit" className="edit-btn" disabled={saving}>
+              {saving ? 'Saving…' : 'Save'}
+            </button>
+            <button
+              type="button"
+              className="edit-btn"
+              onClick={() => {
+                setEditing(false);
+                setError('');
+              }}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+
       <section className="prof-section">
         <h2 className="section-title">Stats</h2>
         <div className="stats-grid">
-          {stats.map((s) => (
+          {statCards.map((s) => (
             <div key={s.id} className="stat-card">
-              <span className="stat-icon"><s.icon size = {16}/></span>
+              <span className="stat-icon"><s.icon size={16} /></span>
               <span className="stat-value">{s.value}</span>
               <span className="stat-label">{s.label}</span>
             </div>
@@ -45,94 +214,66 @@ export default function Profile() {
 
       <section className="prof-section">
         <h2 className="section-title">Topic Mastery</h2>
-        <div className="prof-mastery-list">
-          {mastery.map((m) => (
-            <div key={m.topic.id} className="prof-mastery-row">
-              <span className="prof-mastery-icon" style={{ color: m.topic.color }}>
-                <m.topic.icon />
-              </span>
-              <span className="prof-mastery-name">{m.topic.name}</span>
-              <div className="prof-mastery-progress">
-                <div
-                  className="prof-mastery-bar"
-                  role="progressbar"
-                  aria-valuenow={m.avgPct}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label={`${m.topic.name} mastery`}
-                >
-                  <div
-                    className="prof-mastery-fill"
-                    aria-hidden="true"
-                    style={{ width: `${m.avgPct}%`, background: m.topic.color }}
-                  />
-                </div>
-                <span className="prof-mastery-score">{m.avgPct}%</span>
-              </div>
-              <span className="prof-mastery-count">
-                {m.done}/{m.total} lessons
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="prof-section">
-        <h2 className="section-title">Lesson Progress</h2>
-        <div className="lib-lesson-list">
-          {lessons.map((l) => {
-            const t = topicById(l.topicId);
-            const pct = Math.round((l.progress / l.total) * 100);
-            return (
-              <Link key={l.id} to={`/learn/${l.id}`} className="lib-lesson-row">
-                <span className="lib-lesson-title">{l.title}</span>
-                <span
-                  className="lib-difficulty"
-                  style={{ background: `color-mix(in srgb, ${t.color} 14%, transparent)`, color: t.color }}
-                >
-                  {l.difficulty}
+        {mastery.length === 0 ? (
+          <div className="lib-empty">No topics yet.</div>
+        ) : (
+          <div className="prof-mastery-list">
+            {mastery.map((m) => (
+              <div key={m.topicId} className="prof-mastery-row">
+                <span className="prof-mastery-icon" style={{ color: m.color }}>
+                  <m.icon />
                 </span>
-                <div className="lib-lesson-progress">
+                <span className="prof-mastery-name">{m.name}</span>
+                <div className="prof-mastery-progress">
                   <div
-                    className="lib-mini-bar"
+                    className="prof-mastery-bar"
                     role="progressbar"
-                    aria-valuenow={pct}
+                    aria-valuenow={m.accuracy}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={`${l.title} progress`}
+                    aria-label={`${m.name} mastery`}
                   >
                     <div
-                      className="lib-mini-fill"
+                      className="prof-mastery-fill"
                       aria-hidden="true"
-                      style={{ width: `${pct}%`, background: t.color }}
+                      style={{ width: `${m.accuracy}%`, background: m.color }}
                     />
                   </div>
-                  <span className="lib-lesson-score">
-                    {l.progress}/{l.total}
-                  </span>
+                  <span className="prof-mastery-score">{m.accuracy}%</span>
                 </div>
-              </Link>
-            );
-          })}
-        </div>
+                <span className="prof-mastery-count">
+                  {m.mastered}/{m.total} lessons
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="prof-section">
         <h2 className="section-title">Recent Activity</h2>
-        <div className="activity-list">
-          {recentActivity.map((a) => (
-            <div key={a.id} className="activity-item">
-              <div className="activity-dot-wrap">
-                <span className={`activity-dot ${a.type}`} />
-              </div>
-              <div className="activity-content">
-                <span className="activity-text">{a.text}</span>
-                <span className="activity-score">{a.score}</span>
-              </div>
-              <span className="activity-time">{a.time}</span>
-            </div>
-          ))}
-        </div>
+        {recentAttempts.length === 0 ? (
+          <div className="lib-empty">No quizzes yet. Finish a lesson to see your activity here.</div>
+        ) : (
+          <div className="activity-list">
+            {recentAttempts.map((a) => (
+              <Link key={a.id} to={`/results/${a.id}`} className="activity-item activity-link">
+                <div className="activity-dot-wrap">
+                  <span className={`activity-dot ${a.scorePct >= 90 ? 'complete' : 'practice'}`} />
+                </div>
+                <div className="activity-content">
+                  <span className="activity-text">
+                    {a.lessonTitle || a.topicName || 'Lesson'}
+                  </span>
+                  <span className="activity-score">
+                    {a.correctCount}/{a.total}
+                  </span>
+                </div>
+                <span className="activity-time">{timeAgo(a.createdAt)}</span>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
