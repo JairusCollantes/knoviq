@@ -1,9 +1,51 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import './Library.css';
+import './Login.css';
 
 const callbackUrl = () => `${window.location.origin}/auth/callback`;
+
+const FACTS = [
+  {
+    n: '01',
+    title: 'A lesson in ~15 seconds',
+    body: 'Name a topic. Get a lesson with a beginning, a middle, and an end.',
+  },
+  {
+    n: '02',
+    title: 'Recall, not rereading',
+    body: 'Short quizzes ask you to retrieve the idea, then explain the miss.',
+  },
+  {
+    n: '03',
+    title: 'A record you can read',
+    body: 'Attempts and mastery stay attached to your account, on every device.',
+  },
+];
+
+function friendlyAuthError(message = '') {
+  const m = message.toLowerCase();
+  if (m.includes('invalid login credentials')) {
+    return 'That email and password don’t match. Try again, or create an account.';
+  }
+  if (m.includes('email not confirmed')) {
+    return 'This email still needs confirmation — check your inbox.';
+  }
+  if (m.includes('user already registered')) {
+    return 'An account already exists for this email. Sign in instead.';
+  }
+  if (m.includes('password should be at least')) {
+    return 'Passwords need at least 6 characters.';
+  }
+  if (m.includes('rate limit') || m.includes('too many')) {
+    return 'Too many attempts. Wait a minute, then try again.';
+  }
+  if (m.includes('invalid email') || m.includes('unable to validate email')) {
+    return 'That email doesn’t look right. Check it and try again.';
+  }
+  return message || 'Something went wrong. Try again.';
+}
 
 export default function Login() {
   const navigate = useNavigate();
@@ -12,11 +54,15 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState('signin');
   const [error, setError] = useState('');
+  const [invalid, setInvalid] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const alertRef = useRef(null);
   const configured = isSupabaseConfigured();
   const nextPath = location.state?.from?.pathname || '/library';
+  const isSignup = mode === 'signup';
 
   useEffect(() => {
     if (!cooldown) return undefined;
@@ -24,18 +70,69 @@ export default function Login() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  useEffect(() => {
+    if (error) alertRef.current?.focus();
+  }, [error]);
+
+  function onEmailChange(e) {
+    setEmail(e.target.value);
+    if (error) setError('');
+    if (invalid === 'email') setInvalid(null);
+  }
+
+  function onPasswordChange(e) {
+    setPassword(e.target.value);
+    if (error) setError('');
+    if (invalid === 'password') setInvalid(null);
+  }
+
+  function switchMode(next) {
+    if (next === mode) return;
+    setMode(next);
+    setError('');
+    setInvalid(null);
+    setShowPassword(false);
+  }
+
+  function backToSignIn() {
+    setPendingEmail('');
+    setError('');
+    setInvalid(null);
+    setPassword('');
+    setMode('signin');
+  }
+
   async function submit(e) {
     e.preventDefault();
     setError('');
-    if (!supabase) {
-      setError('Supabase not configured. Set VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY.');
+    setInvalid(null);
+
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setInvalid('email');
+      setError('Enter the email address for your account.');
       return;
     }
+    if (!/^\S+@\S+\.\S+$/.test(trimmed)) {
+      setInvalid('email');
+      setError('That email looks incomplete. Check it and try again.');
+      return;
+    }
+    if (password.length < 6) {
+      setInvalid('password');
+      setError('Passwords are at least 6 characters.');
+      return;
+    }
+    if (!supabase) {
+      setError('Accounts are offline in this build — the Supabase env vars are not set.');
+      return;
+    }
+
     setBusy(true);
     try {
-      if (mode === 'signup') {
+      if (isSignup) {
         const { data, error: err } = await supabase.auth.signUp({
-          email,
+          email: trimmed,
           password,
           options: { emailRedirectTo: callbackUrl() },
         });
@@ -44,15 +141,15 @@ export default function Login() {
           navigate(nextPath, { replace: true });
           return;
         }
-        setPendingEmail(email);
+        setPendingEmail(trimmed);
       } else {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({ email: trimmed, password });
         if (err) throw err;
         navigate(nextPath, { replace: true });
       }
     } catch (err) {
-      if (/email not confirmed/i.test(err?.message || '')) setPendingEmail(email);
-      setError(err?.message || 'Something went wrong.');
+      if (/email not confirmed/i.test(err?.message || '')) setPendingEmail(trimmed);
+      setError(friendlyAuthError(err?.message));
     } finally {
       setBusy(false);
     }
@@ -60,6 +157,7 @@ export default function Login() {
 
   async function resend() {
     setError('');
+    if (!supabase || !pendingEmail) return;
     setBusy(true);
     try {
       const { error: err } = await supabase.auth.resend({
@@ -70,86 +168,200 @@ export default function Login() {
       if (err) throw err;
       setCooldown(60);
     } catch (err) {
-      setError(err?.message || 'Could not resend the email.');
+      setError(friendlyAuthError(err?.message));
     } finally {
       setBusy(false);
     }
   }
 
+  const aside = (
+    <aside className="auth__aside">
+      <p className="auth__quote">
+        “Notes don’t stick. <em>Questions</em> do.”
+      </p>
+      <p className="auth__quote-by">The idea behind every Knoviq lesson</p>
+      <ul className="auth__facts">
+        {FACTS.map((fact) => (
+          <li key={fact.n}>
+            <span className="auth__fact-n" aria-hidden="true">
+              {fact.n}
+            </span>
+            <div>
+              <strong>{fact.title}</strong>
+              <p>{fact.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  );
+
   if (pendingEmail) {
     return (
-      <div className="library">
-        <header className="lib-header">
-          <h1>Check your inbox</h1>
-          <p className="lib-subtitle">
-            We sent a confirmation link to <strong>{pendingEmail}</strong>.
-          </p>
-        </header>
-        <p className="lib-subtitle">
-          Click the link to finish creating your account — it will sign you in automatically. It can take a
-          minute, so check spam too.
-        </p>
-        {error && (
-          <div className="lib-empty" style={{ borderColor: '#7f1d1d', color: '#fca5a5' }}>
-            {error}
-          </div>
-        )}
-        <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1.5rem' }}>
-          <button
-            className="generate-btn"
-            type="button"
-            onClick={resend}
-            disabled={busy || cooldown > 0}
-          >
-            {cooldown > 0 ? `Resend in ${cooldown}s` : busy ? 'Sending…' : 'Resend confirmation email'}
-          </button>
-          <button
-            type="button"
-            className="search-clear"
-            onClick={() => {
-              setPendingEmail('');
-              setMode('signin');
-              setError('');
-            }}
-          >
-            Back to sign in
-          </button>
+      <div className="auth">
+        <div className="auth__shell">
+          <section className="auth__panel" aria-labelledby="auth-title">
+            <p className="auth__eyebrow">Almost there</p>
+            <span className="auth__mail" aria-hidden="true">
+              <Mail size={20} strokeWidth={1.75} />
+            </span>
+            <h1 id="auth-title">Check your inbox.</h1>
+            <p className="auth__lead">
+              We sent a confirmation link to{' '}
+              <strong className="auth__email">{pendingEmail}</strong>. Click it to activate your
+              account — it signs you in automatically.
+            </p>
+
+            {error && (
+              <div className="auth-alert" role="alert" tabIndex={-1} ref={alertRef}>
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="auth__stack">
+              <button
+                type="button"
+                className="auth-resend"
+                onClick={resend}
+                disabled={busy || cooldown > 0}
+              >
+                {busy && <Loader2 className="auth-spin" size={16} aria-hidden="true" />}
+                {cooldown > 0
+                  ? `Resend in ${cooldown}s`
+                  : busy
+                    ? 'Sending…'
+                    : 'Resend confirmation email'}
+              </button>
+              <button type="button" className="auth-textbtn" onClick={backToSignIn}>
+                Use a different email
+              </button>
+            </div>
+          </section>
+          {aside}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="library">
-      <header className="lib-header">
-        <h1>{mode === 'signup' ? 'Create account' : 'Login'}</h1>
-        <p className="lib-subtitle">
-          {mode === 'signup'
-            ? 'Sign up to save attempts, generate lessons with Rora, and track mastery.'
-            : 'Sign in to pick up where you left off.'}
-        </p>
-      </header>
-      {!configured && <div className="lib-empty">Supabase env missing — login disabled until VITE_SUPABASE_URL is set. Static demo data still works.</div>}
-      <form onSubmit={submit} style={{ display: 'grid', gap: '0.75rem', marginTop: '1rem' }}>
-        <label style={{ display: 'grid', gap: '0.35rem', color: '#a3a3a3', fontSize: '0.85rem' }}>
-          Email
-          <input className="search-input" style={{ border: '1px solid #262626', borderRadius: 12, padding: '0.7rem 0.9rem' }} value={email} onChange={(e) => setEmail(e.target.value)} type="email" autoComplete="email" required />
-        </label>
-        <label style={{ display: 'grid', gap: '0.35rem', color: '#a3a3a3', fontSize: '0.85rem' }}>
-          Password
-          <input className="search-input" style={{ border: '1px solid #262626', borderRadius: 12, padding: '0.7rem 0.9rem' }} value={password} onChange={(e) => setPassword(e.target.value)} type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} required minLength={6} />
-        </label>
-        {error && <div className="lib-empty" style={{ borderColor: '#7f1d1d', color: '#fca5a5' }}>{error}</div>}
-        <button className="generate-btn" type="submit" disabled={busy || !configured} style={mode === 'signin' ? {} : { borderStyle: 'solid' }}>
-          {busy ? 'Working…' : mode === 'signup' ? 'Create account' : 'Sign in'}
-        </button>
-        <button type="button" className="search-clear" onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}>
-          {mode === 'signup' ? 'Have an account? Sign in' : 'Need an account? Sign up'}
-        </button>
-        <Link to="/library" className="search-clear" style={{ textAlign: 'center', textDecoration: 'none' }}>
-          Continue without login (static demo)
-        </Link>
-      </form>
+    <div className="auth">
+      <div className="auth__shell">
+        <section className="auth__panel" aria-labelledby="auth-title">
+          <p className="auth__eyebrow">Account</p>
+          <h1 id="auth-title">{isSignup ? 'Start a shelf.' : 'Welcome back.'}</h1>
+          <p className="auth__lead">
+            {isSignup
+              ? 'One account keeps your lessons, attempts, and mastery in one place.'
+              : 'Pick up where you left off — your lessons and attempts are waiting.'}
+          </p>
+
+          <div className="auth-switch" role="group" aria-label="Account mode">
+            <button type="button" aria-pressed={!isSignup} onClick={() => switchMode('signin')}>
+              Sign in
+            </button>
+            <button type="button" aria-pressed={isSignup} onClick={() => switchMode('signup')}>
+              Create account
+            </button>
+          </div>
+
+          {!configured && (
+            <p className="auth-notice" role="status">
+              Accounts need <code>VITE_SUPABASE_URL</code> and{' '}
+              <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>. The demo lessons still work without them.
+            </p>
+          )}
+
+          <form className="auth-form" onSubmit={submit} noValidate aria-busy={busy}>
+            {error && (
+              <div className="auth-alert" id="auth-error" role="alert" tabIndex={-1} ref={alertRef}>
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="auth-field">
+              <label className="auth-field__label" htmlFor="auth-email">
+                Email
+              </label>
+              <div className="auth-field__control">
+                <input
+                  id="auth-email"
+                  type="email"
+                  name="email"
+                  value={email}
+                  onChange={onEmailChange}
+                  autoComplete="email"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="you@example.com"
+                  aria-invalid={invalid === 'email' || undefined}
+                  aria-describedby={error ? 'auth-error' : undefined}
+                />
+              </div>
+            </div>
+
+            <div className="auth-field">
+              <div className="auth-field__top">
+                <label className="auth-field__label" htmlFor="auth-password">
+                  Password
+                </label>
+                {isSignup && <span className="auth-field__hint">6+ characters</span>}
+              </div>
+              <div className="auth-field__control">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={password}
+                  onChange={onPasswordChange}
+                  autoComplete={isSignup ? 'new-password' : 'current-password'}
+                  placeholder={isSignup ? 'At least 6 characters' : 'Your password'}
+                  aria-invalid={invalid === 'password' || undefined}
+                  aria-describedby={error ? 'auth-error' : undefined}
+                />
+                <button
+                  type="button"
+                  className="auth-field__reveal"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-pressed={showPassword}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff size={18} aria-hidden="true" />
+                  ) : (
+                    <Eye size={18} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button className="auth-submit" type="submit" disabled={busy}>
+              {busy && <Loader2 className="auth-spin" size={18} aria-hidden="true" />}
+              {busy
+                ? isSignup
+                  ? 'Creating account…'
+                  : 'Signing in…'
+                : isSignup
+                  ? 'Create account'
+                  : 'Sign in'}
+            </button>
+
+            {isSignup && (
+              <p className="auth__fineprint">
+                You’ll get a confirmation email before your account is active.
+              </p>
+            )}
+
+            <Link to="/library" className="auth__guest">
+              Browse the demo without an account
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </form>
+        </section>
+        {aside}
+      </div>
     </div>
   );
 }
