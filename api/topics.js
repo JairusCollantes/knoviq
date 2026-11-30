@@ -1,4 +1,4 @@
-import { serviceDb, requireMethod, ok, fail } from './_supabase.js';
+import { serviceDb, requireMethod, ok, serverFail } from './_supabase.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET'])) return;
@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     .select('id, name, color, icon')
     .order('name');
 
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
 
   return ok(res, { topics: data });
 }

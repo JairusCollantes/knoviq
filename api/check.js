@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail, parseBody } from './_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
 import { gradeAnswer } from './_grading.js';
 
 export default async function handler(req, res) {
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     .eq('id', lessonId)
     .maybeSingle();
 
-  if (lessonError) return fail(res, 500, lessonError.message);
+  if (lessonError) return serverFail(res, lessonError);
   if (!lesson || (lesson.created_by && lesson.created_by !== user.id)) {
     return fail(res, 404, 'Lesson not found');
   }
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
     .eq('lesson_id', lessonId)
     .maybeSingle();
 
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
   if (!question) return fail(res, 404, 'Question not found');
 
   const grade = gradeAnswer(question, { selected, rows });

@@ -17,8 +17,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   async function signOut() {
-    if (supabase) await supabase.auth.signOut();
-    setUser(null);
+    try {
+      if (supabase) await supabase.auth.signOut();
+    } finally {
+      setUser(null);
+    }
   }
 
   return <AuthContext.Provider value={{ user, loading, configured: isSupabaseConfigured(), signOut }}>{children}</AuthContext.Provider>;

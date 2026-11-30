@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BookOpen, Flame, Target, Trophy } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BookOpen, Download, Flame, Target, Trash2, Trophy } from 'lucide-react';
 import { api } from '../lib/apiClient';
+import { useAuth } from '../hooks/useAuth';
 import { topicIcon } from '../lib/topicIcons';
 import './Profile.css';
 
@@ -33,6 +34,9 @@ function timeAgo(value) {
 }
 
 export default function Profile() {
+  const navigate = useNavigate();
+  const { signOut } = useAuth();
+
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
@@ -40,6 +44,11 @@ export default function Profile() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', handle: '', bio: '' });
   const [saving, setSaving] = useState(false);
+
+  const [dangerBusy, setDangerBusy] = useState('');
+  const [dangerError, setDangerError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteText, setDeleteText] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -102,6 +111,46 @@ export default function Profile() {
       setError(err?.message || 'Could not save your profile.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function downloadData() {
+    if (dangerBusy) return;
+    setDangerBusy('export');
+    setDangerError('');
+    try {
+      const payload = await api.exportAccount();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `knoviq-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setDangerError(err?.message || 'Could not prepare your download.');
+    } finally {
+      setDangerBusy('');
+    }
+  }
+
+  async function deleteAccount() {
+    if (dangerBusy) return;
+    if (deleteText.trim().toUpperCase() !== 'DELETE') {
+      setDangerError('Type DELETE to confirm.');
+      return;
+    }
+    setDangerBusy('delete');
+    setDangerError('');
+    try {
+      await api.deleteAccount();
+      await signOut().catch(() => {});
+      navigate('/', { replace: true });
+    } catch (err) {
+      setDangerError(err?.message || 'Could not delete your account.');
+      setDangerBusy('');
     }
   }
 
@@ -274,6 +323,91 @@ export default function Profile() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="prof-section">
+        <h2 className="section-title">Your data</h2>
+        <div className="prof-data">
+          <p className="prof-data__lead">
+            Download a copy of your profile, lessons, questions, attempts, and generation history as a
+            JSON file. You can also permanently delete your account and its data.
+          </p>
+
+          <div className="prof-data__actions">
+            <button className="edit-btn" type="button" onClick={downloadData} disabled={!!dangerBusy}>
+              <Download size={15} aria-hidden="true" />
+              {dangerBusy === 'export' ? 'Preparing…' : 'Download my data'}
+            </button>
+            <button
+              className="edit-btn prof-data__danger-btn"
+              type="button"
+              onClick={() => {
+                setConfirmDelete(true);
+                setDeleteText('');
+                setDangerError('');
+              }}
+              disabled={!!dangerBusy || confirmDelete}
+            >
+              <Trash2 size={15} aria-hidden="true" />
+              Delete account
+            </button>
+          </div>
+
+          {confirmDelete && (
+            <div className="prof-data__confirm" role="group" aria-labelledby="prof-delete-title">
+              <p id="prof-delete-title">
+                This permanently deletes your account, profile, lessons, topics, attempts, and
+                generation history. It cannot be undone.
+              </p>
+              <label className="prof-data__confirm-field" htmlFor="prof-delete-input">
+                <span>
+                  Type <strong>DELETE</strong> to confirm
+                </span>
+                <input
+                  id="prof-delete-input"
+                  type="text"
+                  value={deleteText}
+                  onChange={(e) => setDeleteText(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={dangerBusy === 'delete'}
+                />
+              </label>
+              <div className="prof-data__actions">
+                <button
+                  className="edit-btn prof-data__danger-btn"
+                  type="button"
+                  onClick={deleteAccount}
+                  disabled={dangerBusy === 'delete' || deleteText.trim().toUpperCase() !== 'DELETE'}
+                >
+                  {dangerBusy === 'delete' ? 'Deleting…' : 'Delete permanently'}
+                </button>
+                <button
+                  className="edit-btn"
+                  type="button"
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeleteText('');
+                    setDangerError('');
+                  }}
+                  disabled={dangerBusy === 'delete'}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {dangerError && (
+            <p className="profile-edit-error" role="alert">
+              {dangerError}
+            </p>
+          )}
+
+          <p className="prof-data__note">
+            Read more in our <Link to="/privacy">Privacy Policy</Link>.
+          </p>
+        </div>
       </section>
     </div>
   );

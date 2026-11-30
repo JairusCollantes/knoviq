@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail, parseBody } from './_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
 
 const TEXT_FIELDS = { name: 80, handle: 40, initials: 4, bio: 280 };
 
@@ -131,7 +131,7 @@ export default async function handler(req, res) {
       const [profile, summary] = await Promise.all([loadProfile(db, user), loadSummary(db, user)]);
       return ok(res, { user: { id: user.id, email: user.email }, profile, ...summary });
     } catch (err) {
-      return fail(res, 500, err.message);
+      return serverFail(res, err);
     }
   }
 
@@ -147,7 +147,7 @@ export default async function handler(req, res) {
   if (!Object.keys(patch).length) return fail(res, 400, 'Nothing to update');
 
   const { data, error } = await db.from('profiles').update(patch).eq('id', user.id).select().single();
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
 
   return ok(res, { profile: data });
 }

@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail } from '../_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, fail, serverFail } from '../_supabase.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET'])) return;
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     .eq('user_id', user.id)
     .maybeSingle();
 
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
   if (!data) return fail(res, 404, 'Attempt not found');
 
   const lesson = data.lessons || {};

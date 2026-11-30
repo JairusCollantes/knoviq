@@ -1160,6 +1160,21 @@
   font-size: 0.75rem;
 }
 
+.l-footer__legal {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.l-footer__legal a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.l-footer__legal a:hover {
+  color: var(--text-strong);
+}
+
 .l-status {
   display: inline-flex;
   align-items: center;

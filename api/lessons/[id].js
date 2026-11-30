@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail } from '../_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, fail, serverFail } from '../_supabase.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET'])) return;
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     .eq('id', id)
     .maybeSingle();
 
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
   if (!lesson || (lesson.created_by && lesson.created_by !== user?.id)) {
     return fail(res, 404, 'Lesson not found');
   }
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     .eq('lesson_id', id)
     .order('created_at');
 
-  if (questionError) return fail(res, 500, questionError.message);
+  if (questionError) return serverFail(res, questionError);
 
   return ok(res, {
     lesson: {

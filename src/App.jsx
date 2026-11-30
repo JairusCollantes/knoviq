@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import { DotBackgroundDemo } from './components/dot-background-demo';
 import { AuthProvider } from './context/AuthContext';
@@ -10,6 +10,8 @@ import Results from './pages/Results';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import AuthCallback from './pages/AuthCallback';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
 
 function AppRoutes() {
@@ -31,12 +33,19 @@ function AppRoutes() {
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       {!isLanding && (
         <footer className="site-footer">
           <span>Knoviq — study at your own pace.</span>
+          <nav className="site-footer__links" aria-label="Legal">
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+            <a href="mailto:jairuscollantes0@gmail.com">Contact</a>
+          </nav>
         </footer>
       )}
     </>

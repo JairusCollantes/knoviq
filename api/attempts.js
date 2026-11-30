@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail, parseBody } from './_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
 import { gradeAnswer, answerRecord } from './_grading.js';
 
 function attemptSummary(attempt) {
@@ -36,7 +36,7 @@ export default async function handler(req, res) {
       .order('created_at', { ascending: false })
       .limit(limit);
 
-    if (error) return fail(res, 500, error.message);
+    if (error) return serverFail(res, error);
     return ok(res, { attempts: (data || []).map(attemptSummary) });
   }
 
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     .eq('id', lessonId)
     .maybeSingle();
 
-  if (lessonError) return fail(res, 500, lessonError.message);
+  if (lessonError) return serverFail(res, lessonError);
   if (!lesson || (lesson.created_by && lesson.created_by !== user.id)) {
     return fail(res, 404, 'Lesson not found');
   }
@@ -62,7 +62,7 @@ export default async function handler(req, res) {
     .eq('lesson_id', lessonId)
     .order('created_at');
 
-  if (questionError) return fail(res, 500, questionError.message);
+  if (questionError) return serverFail(res, questionError);
   if (!questions?.length) return fail(res, 400, 'Lesson has no questions');
 
   const byQuestionId = new Map(submissions.map((submission) => [submission?.questionId, submission]));
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     .select('id, lesson_id, score_pct, correct_count, total, created_at')
     .single();
 
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
 
   return ok(res, {
     attempt: {

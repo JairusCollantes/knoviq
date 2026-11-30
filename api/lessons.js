@@ -1,4 +1,4 @@
-import { serviceDb, getUser, requireMethod, ok, fail } from './_supabase.js';
+import { serviceDb, getUser, requireMethod, ok, serverFail } from './_supabase.js';
 
 export default async function handler(req, res) {
   if (!requireMethod(req, res, ['GET'])) return;
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   if (difficulty) query = query.eq('difficulty', difficulty);
 
   const { data: rows, error } = await query;
-  if (error) return fail(res, 500, error.message);
+  if (error) return serverFail(res, error);
 
   const lessons = (rows || []).filter((l) => l.created_by === null || l.created_by === user?.id);
   if (!lessons.length) return ok(res, { lessons: [] });
@@ -35,8 +35,8 @@ export default async function handler(req, res) {
     attemptQuery || Promise.resolve({ data: [], error: null }),
   ]);
 
-  if (questionsResult.error) return fail(res, 500, questionsResult.error.message);
-  if (attemptsResult.error) return fail(res, 500, attemptsResult.error.message);
+  if (questionsResult.error) return serverFail(res, questionsResult.error);
+  if (attemptsResult.error) return serverFail(res, attemptsResult.error);
 
   const questionCounts = {};
   for (const row of questionsResult.data || []) {

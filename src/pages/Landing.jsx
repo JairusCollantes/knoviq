@@ -49,7 +49,7 @@ const FAQS = [
   },
   {
     q: 'Do I need an account?',
-    a: 'Not to try. You get three lessons before signing up. An account keeps your attempts, scores, and library together across devices.',
+    a: 'Yes. Lessons and progress live in your account, so you create one to start — it is free. Your attempts, scores, and library stay together across devices.',
   },
   {
     q: 'How long is a lesson?',
@@ -57,11 +57,11 @@ const FAQS = [
   },
   {
     q: 'Can I export anything?',
-    a: 'Not yet. Markdown lessons and a CSV of your attempts are the next things on the list. Nothing you write is locked in.',
+    a: 'Yes. From your profile you can download a copy of your data as a JSON file. Nothing you write is locked in.',
   },
   {
     q: 'Where does my data go?',
-    a: 'Attempts are stored against your account in Supabase, and lesson text is generated through the model API. Nothing is sold, and deleting your account removes its attempts.',
+    a: 'Your account and attempts are stored in Supabase, lesson text is generated through a third-party AI provider, and the site is hosted on Vercel. Nothing is sold. You can delete your account and its data from your profile page.',
   },
 ];
 
@@ -369,7 +369,7 @@ export default function Landing() {
               </Link>
             </div>
 
-            <p className="l-micro">Free to try · 3 lessons before sign-up · No card</p>
+            <p className="l-micro">Free to use · Sign up to keep your progress · No card</p>
           </div>
 
           <div className="l-hero__artifact">
@@ -596,7 +596,7 @@ export default function Landing() {
               </button>
             </form>
 
-            <p className="l-micro">No card. Three lessons before sign-up. Your progress stays yours.</p>
+            <p className="l-micro">No card. Sign up once and your progress stays with you.</p>
           </div>
 
           <div className="l-cta__examples">
@@ -638,6 +638,11 @@ export default function Landing() {
 
         <div className="l-shell l-footer__bottom">
           <span>© 2026 Knoviq</span>
+          <nav className="l-footer__legal" aria-label="Legal">
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+            <a href="mailto:jairuscollantes0@gmail.com">Contact</a>
+          </nav>
           <span className="l-status">
             <i aria-hidden="true" />
             All systems nominal

@@ -34,4 +34,6 @@ export const api = {
   attempt: (id) => req(`/api/attempts/${id}`),
   profile: () => req('/api/profile'),
   updateProfile: (payload) => req('/api/profile', { method: 'PATCH', body: JSON.stringify(payload) }),
+  exportAccount: () => req('/api/account/export'),
+  deleteAccount: () => req('/api/account', { method: 'DELETE' }),
 };

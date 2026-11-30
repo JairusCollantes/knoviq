@@ -40,6 +40,13 @@ export function fail(res, status, message) {
   return res.status(status).json({ error: message });
 }
 
+// Log the real error server-side but never leak database/provider details to
+// the browser.
+export function serverFail(res, error) {
+  console.error('[api] server error:', error);
+  return res.status(500).json({ error: 'Something went wrong on our end. Please try again.' });
+}
+
 export function parseBody(req) {
   if (!req.body) return {};
   if (typeof req.body === 'string') {

@@ -219,7 +219,29 @@ button:disabled {
 }
 
 .site-footer span {
-  margin: 0 auto;
+  margin: 0;
+}
+
+.site-footer__links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.site-footer__links a {
+  color: var(--text-faint);
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  color: var(--text-strong);
+}
+
+@media (max-width: 560px) {
+  .site-footer {
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 .static-page {

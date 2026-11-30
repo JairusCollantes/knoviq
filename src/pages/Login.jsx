@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, Eye, EyeOff, Loader2, Mail } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import './Login.css';
@@ -59,6 +59,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const [agreed, setAgreed] = useState(false);
   const alertRef = useRef(null);
   const configured = isSupabaseConfigured();
   const nextPath = location.state?.from?.pathname || '/library';
@@ -123,6 +124,10 @@ export default function Login() {
       setError('Passwords are at least 6 characters.');
       return;
     }
+    if (isSignup && !agreed) {
+      setError('Confirm that you are 13 or older and agree to the Terms and Privacy Policy.');
+      return;
+    }
     if (!supabase) {
       setError('Accounts are offline in this build — the Supabase env vars are not set.');
       return;
@@ -134,7 +139,13 @@ export default function Login() {
         const { data, error: err } = await supabase.auth.signUp({
           email: trimmed,
           password,
-          options: { emailRedirectTo: callbackUrl() },
+          options: {
+            emailRedirectTo: callbackUrl(),
+            data: {
+              terms_accepted_at: new Date().toISOString(),
+              terms_version: '2026-11-30',
+            },
+          },
         });
         if (err) throw err;
         if (data.session) {
@@ -336,6 +347,24 @@ export default function Login() {
                 </button>
               </div>
             </div>
+
+            {isSignup && (
+              <label className="auth-consent" htmlFor="auth-terms">
+                <input
+                  id="auth-terms"
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => {
+                    setAgreed(e.target.checked);
+                    if (error) setError('');
+                  }}
+                />
+                <span>
+                  I am 13 or older and agree to the <Link to="/terms">Terms of Service</Link> and{' '}
+                  <Link to="/privacy">Privacy Policy</Link>.
+                </span>
+              </label>
+            )}
 
             <button className="auth-submit" type="submit" disabled={busy}>
               {busy && <Loader2 className="auth-spin" size={18} aria-hidden="true" />}
