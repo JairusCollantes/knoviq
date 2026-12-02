@@ -167,32 +167,30 @@ select using (
 
 drop policy if exists "lessons write auth" on public.lessons;
 
-create policy "lessons write auth" on public.lessons for
+drop policy if exists "lessons write own" on public.lessons;
+
+create policy "lessons write own" on public.lessons for
 insert
 with
     check (
-        auth.role () = 'authenticated'
+        auth.uid () = created_by
     );
 
--- Questions are only served through the API (service role) so answer fields
--- never reach the browser. No client-facing select policy.
+-- Questions are only read and written through the API (service role); no
+-- client-facing policy, so answer fields never reach the browser.
 drop policy if exists "questions read" on public.questions;
 
 drop policy if exists "questions write auth" on public.questions;
 
-create policy "questions write auth" on public.questions for
-insert
-with
-    check (
-        auth.role () = 'authenticated'
-    );
-
 -- Attempts + jobs: owner only
+-- Attempts are read-only for the owner: the API scores and writes them, so a
+-- client cannot fabricate a score.
 drop policy if exists "attempts owner" on public.attempts;
 
-create policy "attempts owner" on public.attempts for all using (auth.uid () = user_id)
-with
-    check (auth.uid () = user_id);
+drop policy if exists "attempts read" on public.attempts;
+
+create policy "attempts read" on public.attempts for
+select using (auth.uid () = user_id);
 
 drop policy if exists "jobs owner" on public.generation_jobs;
 

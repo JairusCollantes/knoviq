@@ -9,9 +9,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!supabase) return undefined;
     let cancelled = false;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled) { setUser(data?.session?.user || null); setLoading(false); }
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!cancelled) setUser(data?.session?.user || null);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user || null));
     return () => { cancelled = true; sub?.subscription?.unsubscribe(); };
   }, []);

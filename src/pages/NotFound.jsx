@@ -14,7 +14,7 @@ export default function NotFound() {
         <Link to="/library" className="btn-primary">
           Back to library
         </Link>
-        <Link to="/learn/java-oop" className="btn-ghost">
+        <Link to="/learn/java-basics" className="btn-ghost">
           Open a sample lesson
         </Link>
       </div>

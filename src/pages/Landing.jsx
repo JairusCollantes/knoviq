@@ -261,7 +261,7 @@ export function LandingNav() {
             <a href="#how-it-works">How it works</a>
           </li>
           <li>
-            <Link to="/learn/java-oop">Sample lesson</Link>
+            <Link to="/learn/java-basics">Sample lesson</Link>
           </li>
           <li>
             <Link to="/login">Log in</Link>
@@ -297,7 +297,7 @@ export function LandingNav() {
           <a href="#how-it-works" onClick={close}>
             How it works
           </a>
-          <Link to="/learn/java-oop" onClick={close}>
+          <Link to="/learn/java-basics" onClick={close}>
             Sample lesson
           </Link>
           <Link to="/login" onClick={close}>
@@ -364,7 +364,7 @@ export default function Landing() {
               <a href="#start" className="l-btn l-btn--primary">
                 Start with a topic <ArrowRight size={18} strokeWidth={2} aria-hidden="true" />
               </a>
-              <Link to="/learn/java-oop" className="l-link">
+              <Link to="/learn/java-basics" className="l-link">
                 See a sample lesson <ArrowRight size={15} aria-hidden="true" />
               </Link>
             </div>
@@ -455,7 +455,7 @@ export default function Landing() {
               Every lesson ends in questions, and every answer gets a reason. When you get one wrong,
               Knoviq explains the gap instead of just marking it.
             </p>
-            <Link to="/learn/java-oop" className="l-link">
+            <Link to="/learn/java-basics" className="l-link">
               Open the sample lesson <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </Reveal>
@@ -624,7 +624,7 @@ export default function Landing() {
           <nav className="l-footer__col" aria-label="Product">
             <p className="l-label">Product</p>
             <Link to="/library">Library</Link>
-            <Link to="/learn/java-oop">Sample lesson</Link>
+            <Link to="/learn/java-basics">Sample lesson</Link>
             <a href="#how-it-works">How it works</a>
           </nav>
 

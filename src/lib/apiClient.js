@@ -18,13 +18,11 @@ async function req(path, options = {}) {
 
 export const api = {
   topics: () => req('/api/topics'),
-  createTopic: (payload) => req('/api/topics', { method: 'POST', body: JSON.stringify(payload) }),
   lessons: (params = {}) => {
     const q = new URLSearchParams(params).toString();
     return req(`/api/lessons${q ? `?${q}` : ''}`);
   },
   lesson: (id) => req(`/api/lessons/${id}`),
-  generateLesson: (payload) => req('/api/lessons/generate', { method: 'POST', body: JSON.stringify(payload) }),
   check: (payload) => req('/api/check', { method: 'POST', body: JSON.stringify(payload) }),
   attempts: (params = {}) => {
     const q = new URLSearchParams(params).toString();

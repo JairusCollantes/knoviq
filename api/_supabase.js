@@ -13,11 +13,7 @@ export async function getUser(req) {
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return null;
   const url = process.env.SUPABASE_URL;
-  const anon =
-    process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_SECRET_KEY ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anon = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !anon) return null;
   const client = createClient(url, anon, { auth: { persistSession: false } });
   const { data } = await client.auth.getUser(token);

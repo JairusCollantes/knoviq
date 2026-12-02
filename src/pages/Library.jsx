@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
 import { api } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
@@ -11,7 +11,8 @@ function pctOf(lesson) {
 }
 
 export default function Library() {
-  const [search, setSearch] = useState('');
+  const location = useLocation();
+  const [search, setSearch] = useState(() => location.state?.topic || '');
   const [topics, setTopics] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [status, setStatus] = useState('loading');
