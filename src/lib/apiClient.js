@@ -11,8 +11,11 @@ async function authHeaders() {
 async function req(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(await authHeaders()), ...(options.headers || {}) };
   const res = await fetch(path, { ...options, headers });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || body.detail || `Request failed (${res.status})`);
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error || body?.detail || `Request failed (${res.status})`);
+  if (!body || typeof body !== 'object' || !('data' in body)) {
+    throw new Error(`Unexpected response from ${path}. Are the API routes running? Try npm run dev:full.`);
+  }
   return body.data;
 }
 

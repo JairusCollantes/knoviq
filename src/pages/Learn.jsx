@@ -59,7 +59,7 @@ export default function Learn() {
       .lesson(lessonId)
       .then((payload) => {
         if (cancelled) return;
-        setData({ ...payload, topic: { ...payload.topic, icon: topicIcon(payload.topic?.icon) } });
+        setData({ ...payload, topic: { ...(payload.topic || {}), icon: topicIcon(payload.topic?.icon) } });
         setPhase('study');
         setCurrentQ(0);
         setSelected(null);
