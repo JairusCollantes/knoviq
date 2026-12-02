@@ -135,7 +135,12 @@ with
 -- Topics/questions: read public; lessons: onboarding (created_by null) + own rows; writes authenticated
 drop policy if exists "topics read" on public.topics;
 
-create policy "topics read" on public.topics for select using (true);
+-- Seeded topics are public; generated topics belong to whoever asked for them.
+create policy "topics read" on public.topics for
+select using (
+        owner_id is null
+        or auth.uid () = owner_id
+    );
 
 drop policy if exists "topics write auth" on public.topics;
 

@@ -1,0 +1,65 @@
+const MODEL = 'openai/gpt-oss-120b';
+const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
+
+const SYSTEM_PROMPT = `You write short interactive study lessons. Reply with a single JSON object and nothing else:
+{
+  "title": string (max 80 chars),
+  "introduction": string (2-4 sentences),
+  "concepts": [{ "title": string, "explanation": string }],
+  "questions": [ ... ]
+}
+Write exactly 4 concepts and exactly 15 questions. Every question has "type", "question" and "explanation". Mix them in this order:
+- Questions 1-6: { "type": "multiple_choice", "options": [4 distinct strings], "answer": "one of the options" }
+- Questions 7-9: { "type": "true_false", "options": ["True", "False"], "answer": "True" or "False" }
+- Questions 10-12: { "type": "fill_blank", "question": string containing ___, "answer": string, "accepted_answers": [short alternative spellings] }
+- Questions 13-15: { "type": "matching", "pairs": [exactly 4 objects { "left": string, "right": string }] }
+Answers must be short and unambiguous. Only use these four types.`;
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+}
+
+export default {
+  async fetch(req, env) {
+    if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+    if (req.headers.get('x-worker-secret') !== env.WORKER_SECRET) return json({ error: 'Forbidden' }, 403);
+
+    const { topic, difficulty = 'beginner' } = await req.json().catch(() => ({}));
+    if (typeof topic !== 'string' || !topic.trim() || topic.length > 80) {
+      return json({ error: 'Topic must be 1-80 characters' }, 400);
+    }
+    if (!DIFFICULTIES.includes(difficulty)) return json({ error: 'Unknown difficulty' }, 400);
+
+    const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${env.GROQ_API_KEY}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        temperature: 0.4,
+        max_completion_tokens: 4000,
+        reasoning_effort: 'low',
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: `Topic: ${topic}\nDifficulty: ${difficulty}` },
+        ],
+      }),
+      // 15 questions is a long completion; keep this under the Vercel maxDuration.
+      signal: AbortSignal.timeout(45000),
+    });
+
+    if (!upstream.ok) {
+      console.error('[worker] groq failed', upstream.status, await upstream.text());
+      return json({ error: `Generator failed (${upstream.status})` }, 502);
+    }
+
+    const data = await upstream.json();
+    return json({ text: data.choices?.[0]?.message?.content ?? '' });
+  },
+};

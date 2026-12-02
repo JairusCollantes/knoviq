@@ -6,17 +6,15 @@
 
 ### Status
 
-**Early development**
+**Early development.** Lesson generation is live: type a topic, get a short lesson and quiz. One per user per day.
 
-Currently figuring out:
+### Environment
 
-- React
-- Vite
-- React Router
-- APIs & backend development
-- AI-generated lessons
-- Interactive quizzes and exercises
-- User progress & persistence
+- Client: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`
+- API (Vercel): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `AI_WORKER_URL`, `AI_WORKER_SECRET`
+- Worker (Cloudflare): `GROQ_API_KEY`, `WORKER_SECRET` (must match `AI_WORKER_SECRET`)
+
+Lesson generation calls the Cloudflare Worker in `worker/index.js`; Groq's key never reaches Vercel or the browser.
 
 ### The Idea
 
@@ -31,7 +29,7 @@ The goal is to make studying feel a little more interactive and less like starin
 - JavaScript
 - Vercel Functions
 - Supabase (Postgres + Auth + RLS)
-- Qwen via Groq (lesson generation, coming soon)
+- Groq (gpt-oss-120b), called from a Cloudflare Worker (lesson generation)
 - GitHub
 
 ### Note
