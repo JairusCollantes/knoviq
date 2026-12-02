@@ -13,6 +13,7 @@ import AuthCallback from './pages/AuthCallback';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import NotFound from './pages/NotFound';
+import { Analytics } from "@vercel/analytics/next"
 
 function AppRoutes() {
   const { pathname } = useLocation();
@@ -55,6 +56,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
+    <Analytics />
       <AuthProvider>
         <DotBackgroundDemo>
           <a className="skip-link" href="#main-content">
