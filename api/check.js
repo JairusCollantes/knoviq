@@ -1,4 +1,5 @@
 import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
+import { consumeRateLimit, tooMany } from './_rateLimit.js';
 import { gradeAnswer } from './_grading.js';
 
 export default async function handler(req, res) {
@@ -7,10 +8,13 @@ export default async function handler(req, res) {
   const user = await getUser(req);
   if (!user) return fail(res, 401, 'Sign in required');
 
+  const db = serviceDb();
+  if (!(await consumeRateLimit(db, 'check', user.id, 60, 60))) {
+    return tooMany(res, 60, 'Too many answer checks. Slow down and try again.');
+  }
+
   const { lessonId, questionId, selected, rows } = parseBody(req);
   if (!lessonId || !questionId) return fail(res, 400, 'Missing lessonId or questionId');
-
-  const db = serviceDb();
 
   const { data: lesson, error: lessonError } = await db
     .from('lessons')

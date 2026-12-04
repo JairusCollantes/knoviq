@@ -1,4 +1,5 @@
 import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
+import { consumeRateLimit, tooMany } from './_rateLimit.js';
 import { gradeAnswer, answerRecord } from './_grading.js';
 
 function attemptSummary(attempt) {
@@ -38,6 +39,10 @@ export default async function handler(req, res) {
 
     if (error) return serverFail(res, error);
     return ok(res, { attempts: (data || []).map(attemptSummary) });
+  }
+
+  if (!(await consumeRateLimit(db, 'attempts', user.id, 20, 60))) {
+    return tooMany(res, 60, 'Too many quiz submissions. Slow down and try again.');
   }
 
   const body = parseBody(req);

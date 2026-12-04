@@ -39,12 +39,29 @@ function friendlyAuthError(message = '') {
     return 'Passwords need at least 6 characters.';
   }
   if (m.includes('rate limit') || m.includes('too many')) {
-    return 'Too many attempts. Wait a minute, then try again.';
+    return 'Too many attempts. Wait a few minutes, then try again.';
   }
   if (m.includes('invalid email') || m.includes('unable to validate email')) {
     return 'That email doesn’t look right. Check it and try again.';
   }
   return message || 'Something went wrong. Try again.';
+}
+
+async function checkLoginLimit() {
+  try {
+    const response = await fetch('/api/auth/login-limit', { method: 'POST' });
+    if (response.status !== 429) return;
+    const body = await response.json().catch(() => null);
+    const error = new Error(
+      body?.error || 'Too many sign-in attempts. Wait a few minutes and try again.'
+    );
+    error.status = 429;
+    error.retryAfter = Number(response.headers.get('retry-after')) || 300;
+    throw error;
+  } catch (err) {
+    if (err.status === 429) throw err;
+    // Plain `vite dev` doesn't serve API routes; Supabase still rate-limits.
+  }
 }
 
 export default function Login() {
@@ -59,17 +76,25 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [pendingEmail, setPendingEmail] = useState('');
   const [cooldown, setCooldown] = useState(0);
+  const [retryIn, setRetryIn] = useState(0);
   const [agreed, setAgreed] = useState(false);
   const alertRef = useRef(null);
   const configured = isSupabaseConfigured();
   const nextPath = location.state?.from?.pathname || '/library';
   const isSignup = mode === 'signup';
+  const lockedOut = retryIn > 0;
 
   useEffect(() => {
     if (!cooldown) return undefined;
     const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
     return () => clearTimeout(timer);
   }, [cooldown]);
+
+  useEffect(() => {
+    if (!retryIn) return undefined;
+    const timer = setTimeout(() => setRetryIn((s) => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [retryIn]);
 
   useEffect(() => {
     if (error) alertRef.current?.focus();
@@ -154,12 +179,16 @@ export default function Login() {
         }
         setPendingEmail(trimmed);
       } else {
+        await checkLoginLimit();
         const { error: err } = await supabase.auth.signInWithPassword({ email: trimmed, password });
         if (err) throw err;
         navigate(nextPath, { replace: true });
       }
     } catch (err) {
       if (/email not confirmed/i.test(err?.message || '')) setPendingEmail(trimmed);
+      if (err?.status === 429 || /rate limit|too many/i.test(err?.message || '')) {
+        setRetryIn(Number(err?.retryAfter) || 60);
+      }
       setError(friendlyAuthError(err?.message));
     } finally {
       setBusy(false);
@@ -366,15 +395,17 @@ export default function Login() {
               </label>
             )}
 
-            <button className="auth-submit" type="submit" disabled={busy}>
+            <button className="auth-submit" type="submit" disabled={busy || lockedOut}>
               {busy && <Loader2 className="auth-spin" size={18} aria-hidden="true" />}
-              {busy
-                ? isSignup
-                  ? 'Creating account…'
-                  : 'Signing in…'
-                : isSignup
-                  ? 'Create account'
-                  : 'Sign in'}
+              {lockedOut
+                ? `Try again in ${retryIn}s`
+                : busy
+                  ? isSignup
+                    ? 'Creating account…'
+                    : 'Signing in…'
+                  : isSignup
+                    ? 'Create account'
+                    : 'Sign in'}
             </button>
 
             {isSignup && (

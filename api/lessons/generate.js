@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from '../_supabase.js';
+import { consumeRateLimit, tooMany } from '../_rateLimit.js';
 import { parseLesson, topicStyle } from '../_lesson.js';
 
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
@@ -86,6 +87,12 @@ export default async function handler(req, res) {
   const difficulty = DIFFICULTIES.includes(body.difficulty) ? body.difficulty : 'beginner';
 
   const db = serviceDb();
+
+  // The daily quota below is the real limit; this just stops rapid retries
+  // (failed generations refund the daily slot).
+  if (!(await consumeRateLimit(db, 'generate', user.id, 5, 600))) {
+    return tooMany(res, 600, 'Too many generation attempts. Wait a few minutes and try again.');
+  }
 
   // Claim today's slot first so a double click can't spend two AI calls.
   const { data: job, error: jobError } = await db

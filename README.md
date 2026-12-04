@@ -16,6 +16,12 @@
 
 Lesson generation calls the Cloudflare Worker in `worker/index.js`; Groq's key never reaches Vercel or the browser.
 
+### Database
+
+Apply `supabase/schematics.sql` in the Supabase SQL editor after schema changes. It is idempotent, so rerunning is safe. It creates the tables, RLS policies, and the `rate_limits` function used by the API.
+
+Sign-in attempts are checked against the API rate limiter before they reach Supabase Auth, which also rate-limits them per IP. Tighten the Supabase defaults under **Authentication → Rate Limits** in the dashboard if you need a stricter login limit.
+
 ### The Idea
 
 Enter a topic → generate a lesson → learn → practice → see your progress.

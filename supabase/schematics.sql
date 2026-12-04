@@ -112,6 +112,14 @@ alter table public.generation_jobs
 -- refunds the slot while keeping the failed job on record (NULLs don't collide).
 create unique index if not exists generation_jobs_user_day_uidx on public.generation_jobs (user_id, day);
 
+-- Fixed-window rate limiting for API endpoints. Service-role only; see
+-- consume_rate_limit below.
+create table if not exists public.rate_limits (
+    key text primary key,
+    window_start timestamptz not null default now(),
+    count integer not null default 0
+);
+
 -- Row Level Security
 alter table public.profiles enable row level security;
 
@@ -124,6 +132,8 @@ alter table public.questions enable row level security;
 alter table public.attempts enable row level security;
 
 alter table public.generation_jobs enable row level security;
+
+alter table public.rate_limits enable row level security;
 
 -- All table writes go through the service-role API. Clients only get read
 -- access, so a signed-in user cannot delete their quota row, write topics,
@@ -186,6 +196,41 @@ drop policy if exists "jobs read" on public.generation_jobs;
 
 create policy "jobs read" on public.generation_jobs for
 select using (auth.uid () = user_id);
+
+-- Atomically consume one slot for p_key. Returns false when over the limit.
+create or replace function public.consume_rate_limit(
+    p_key text,
+    p_limit integer,
+    p_window_seconds integer
+) returns boolean
+language plpgsql security definer
+set search_path = public as $$
+declare
+    current_count integer;
+begin
+    insert into public.rate_limits as limits (key, window_start, count)
+    values (p_key, now(), 1)
+    on conflict (key) do update
+        set count = case
+                when limits.window_start < now() - (p_window_seconds * interval '1 second') then 1
+                else limits.count + 1
+            end,
+            window_start = case
+                when limits.window_start < now() - (p_window_seconds * interval '1 second') then now()
+                else limits.window_start
+            end
+    returning limits.count into current_count;
+
+    return current_count <= p_limit;
+end;
+$$;
+
+-- Only the service-role API may call the limiter.
+revoke all on function public.consume_rate_limit(text, integer, integer) from public;
+
+revoke all on function public.consume_rate_limit(text, integer, integer) from anon, authenticated;
+
+grant execute on function public.consume_rate_limit(text, integer, integer) to service_role;
 
 -- Create a profile row automatically when a user signs up
 create or replace function public.handle_new_user() returns trigger
