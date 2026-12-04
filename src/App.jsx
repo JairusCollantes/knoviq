@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import ErrorBoundary from './components/ErrorBoundary';
 import { DotBackgroundDemo } from './components/dot-background-demo';
 import { AuthProvider } from './context/AuthContext';
 import RequireAuth from './components/RequireAuth';
@@ -56,15 +57,17 @@ function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-    <Analytics />
-      <AuthProvider>
-        <DotBackgroundDemo>
-          <a className="skip-link" href="#main-content">
-            Skip to content
-          </a>
-          <AppRoutes />
-        </DotBackgroundDemo>
-      </AuthProvider>
+      <Analytics />
+      <ErrorBoundary>
+        <AuthProvider>
+          <DotBackgroundDemo>
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
+            <AppRoutes />
+          </DotBackgroundDemo>
+        </AuthProvider>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

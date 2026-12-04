@@ -311,6 +311,12 @@ button:disabled {
   color: var(--text-strong);
 }
 
+.error-boundary .btn-primary {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }

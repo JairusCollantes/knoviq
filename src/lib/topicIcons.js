@@ -35,5 +35,5 @@ const ICONS = {
 };
 
 export function topicIcon(name) {
-  return ICONS[name] || BookOpen;
+  return Object.hasOwn(ICONS, name) ? ICONS[name] : BookOpen;
 }

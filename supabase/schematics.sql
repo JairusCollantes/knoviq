@@ -125,14 +125,18 @@ alter table public.attempts enable row level security;
 
 alter table public.generation_jobs enable row level security;
 
--- Profiles: owner read/write
+-- All table writes go through the service-role API. Clients only get read
+-- access, so a signed-in user cannot delete their quota row, write topics,
+-- lessons, or profiles directly through PostgREST.
 drop policy if exists "profiles owner" on public.profiles;
 
-create policy "profiles owner" on public.profiles for all using (auth.uid () = id)
-with
-    check (auth.uid () = id);
+drop policy if exists "profiles read" on public.profiles;
 
--- Topics/questions: read public; lessons: onboarding (created_by null) + own rows; writes authenticated
+create policy "profiles read" on public.profiles for
+select using (auth.uid () = id);
+
+-- Topics/lessons are readable by their owner and for seeded (ownerless) rows.
+-- Writes are service-role only.
 drop policy if exists "topics read" on public.topics;
 
 -- Seeded topics are public; generated topics belong to whoever asked for them.
@@ -144,23 +148,9 @@ select using (
 
 drop policy if exists "topics write auth" on public.topics;
 
-create policy "topics write auth" on public.topics for
-insert
-with
-    check (
-        auth.role () = 'authenticated'
-    );
-
 drop policy if exists "topics owner update" on public.topics;
 
-create policy "topics owner update" on public.topics for
-update using (auth.uid () = owner_id)
-with
-    check (auth.uid () = owner_id);
-
 drop policy if exists "topics owner delete" on public.topics;
-
-create policy "topics owner delete" on public.topics for delete using (auth.uid () = owner_id);
 
 drop policy if exists "lessons read" on public.lessons;
 
@@ -174,22 +164,15 @@ drop policy if exists "lessons write auth" on public.lessons;
 
 drop policy if exists "lessons write own" on public.lessons;
 
-create policy "lessons write own" on public.lessons for
-insert
-with
-    check (
-        auth.uid () = created_by
-    );
-
 -- Questions are only read and written through the API (service role); no
 -- client-facing policy, so answer fields never reach the browser.
 drop policy if exists "questions read" on public.questions;
 
 drop policy if exists "questions write auth" on public.questions;
 
--- Attempts + jobs: owner only
--- Attempts are read-only for the owner: the API scores and writes them, so a
--- client cannot fabricate a score.
+-- Attempts + jobs are read-only for their owner; the API writes them.
+-- Attempts are scored and written by the API, so a client cannot fabricate a
+-- score.
 drop policy if exists "attempts owner" on public.attempts;
 
 drop policy if exists "attempts read" on public.attempts;
@@ -199,9 +182,10 @@ select using (auth.uid () = user_id);
 
 drop policy if exists "jobs owner" on public.generation_jobs;
 
-create policy "jobs owner" on public.generation_jobs for all using (auth.uid () = user_id)
-with
-    check (auth.uid () = user_id);
+drop policy if exists "jobs read" on public.generation_jobs;
+
+create policy "jobs read" on public.generation_jobs for
+select using (auth.uid () = user_id);
 
 -- Create a profile row automatically when a user signs up
 create or replace function public.handle_new_user() returns trigger
