@@ -22,6 +22,44 @@ function json(data, status = 200) {
   });
 }
 
+async function fetchWithRetry(url, options, config = {}) {
+  const {
+    maxRetries = 2,
+    baseDelayMs = 500,
+    maxDelayMs = 5000,
+    retryStatuses = [429, 500, 502, 503, 504],
+  } = config;
+
+  let lastError;
+  let lastResponse;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options);
+      lastResponse = response;
+
+      const shouldRetry = retryStatuses.includes(response.status);
+      if (!shouldRetry || attempt === maxRetries) {
+        return response;
+      }
+
+      lastError = new Error(`HTTP ${response.status}`);
+    } catch (err) {
+      lastError = err;
+      if (attempt === maxRetries) break;
+    }
+
+    const delay = Math.min(
+      baseDelayMs * 2 ** attempt + Math.random() * 500,
+      maxDelayMs
+    );
+    await new Promise((r) => setTimeout(r, delay));
+  }
+
+  if (lastResponse) return lastResponse;
+  throw lastError;
+}
+
 export default {
   async fetch(req, env) {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -33,7 +71,7 @@ export default {
     }
     if (!DIFFICULTIES.includes(difficulty)) return json({ error: 'Unknown difficulty' }, 400);
 
-    const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const upstream = await fetchWithRetry('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
         authorization: `Bearer ${env.GROQ_API_KEY}`,
@@ -52,7 +90,7 @@ export default {
       }),
       // 15 questions is a long completion; keep this under the Vercel maxDuration.
       signal: AbortSignal.timeout(45000),
-    });
+    }, { maxRetries: 2, baseDelayMs: 500, maxDelayMs: 5000 });
 
     if (!upstream.ok) {
       console.error('[worker] groq failed', upstream.status, await upstream.text());

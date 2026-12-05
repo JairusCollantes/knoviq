@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from '../_supabase.js';
 import { consumeRateLimit, tooMany } from '../_rateLimit.js';
 import { parseLesson, topicStyle } from '../_lesson.js';
+import { fetchWithRetry } from '../_retry.js';
 
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
@@ -16,14 +17,14 @@ async function buildLesson(db, user, topic, difficulty) {
     throw error;
   }
 
-  const response = await fetch(workerUrl, {
+  const response = await fetchWithRetry(workerUrl, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       'x-worker-secret': process.env.AI_WORKER_SECRET || '',
     },
     body: JSON.stringify({ topic, difficulty }),
-  });
+  }, { maxRetries: 2, baseDelayMs: 1000 });
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || `Worker failed (${response.status})`);
