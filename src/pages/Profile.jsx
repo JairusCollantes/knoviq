@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Download, Flame, Target, Trash2, Trophy } from 'lucide-react';
-import { api } from '../lib/apiClient';
+import { api, invalidateApi } from '../lib/apiClient';
 import { useAuth } from '../hooks/useAuth';
 import { topicIcon } from '../lib/topicIcons';
 import './Profile.css';
@@ -106,6 +106,7 @@ export default function Profile() {
     try {
       const result = await api.updateProfile(form);
       setData((prev) => ({ ...prev, profile: result.profile }));
+      invalidateApi('/api/profile');
       setEditing(false);
     } catch (err) {
       setError(err?.message || 'Could not save your profile.');

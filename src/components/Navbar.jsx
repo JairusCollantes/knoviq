@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { BrainCog, LibraryBig, LogIn, LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import { api } from '../lib/apiClient';
+import { api, invalidateApi } from '../lib/apiClient';
 import './Navbar.css';
 
 function initialsOf(text) {
@@ -34,6 +34,10 @@ export default function Navbar() {
 
   async function handleSignOut() {
     await signOut();
+    invalidateApi('/api/profile');
+    invalidateApi('/api/lessons');
+    invalidateApi('/api/topics');
+    invalidateApi('/api/attempts');
     navigate('/library');
   }
 

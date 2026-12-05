@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, X, ChevronDown, ChevronUp } from 'lucide-react';
-import { api } from '../lib/apiClient';
+import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
 import './Learn.css';
 
@@ -179,6 +179,9 @@ export default function Learn() {
       setError('');
       try {
         const result = await api.submitAttempt({ lessonId, answers: submissions });
+        invalidateApi('/api/lessons');
+        invalidateApi('/api/profile');
+        invalidateApi('/api/attempts');
         navigate(`/results/${result.attempt.id}`, { replace: true });
       } catch (err) {
         setError(err?.message || 'Could not save your attempt.');

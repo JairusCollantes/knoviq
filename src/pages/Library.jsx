@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, Plus } from 'lucide-react';
-import { api } from '../lib/apiClient';
+import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
 import ContinueCard from '../components/ContinueCard';
 import './Library.css';
@@ -51,6 +51,8 @@ export default function Library() {
     setGenError('');
     try {
       const result = await api.generateLesson({ topic, difficulty });
+      invalidateApi('/api/topics');
+      invalidateApi('/api/lessons');
       navigate(`/learn/${result.lesson.id}`);
     } catch (err) {
       setGenError(err?.message || 'Could not generate that lesson.');
