@@ -1,9 +1,10 @@
+@import '../../styles/components.css';
+
 .library {
   width: 100%;
   max-width: 760px;
   margin: 0 auto;
   padding: 2.5rem 1.5rem 3rem;
-  animation: fadeUp 0.35s ease;
 }
 
 .lib-header {
@@ -13,13 +14,13 @@
 .lib-header h1 {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-strong);
   margin: 0 0 0.25rem;
   letter-spacing: -0.02em;
 }
 
 .lib-subtitle {
-  color: #a3a3a3;
+  color: var(--text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -40,26 +41,26 @@
   align-items: center;
   gap: 0.65rem;
   background: var(--surface);
-  border: 1px solid #262626;
-  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   padding: 0.7rem 1rem;
   margin-bottom: 1.5rem;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: border-color 180ms var(--ease-out), background 180ms var(--ease-out);
 }
 
 .search-wrap:focus-within {
-  border-color: rgba(255, 46, 136, 0.5);
+  border-color: var(--accent-border);
   background: var(--surface);
 }
 
 .search-icon {
-  color: #737373;
+  color: var(--text-faint);
   flex-shrink: 0;
-  transition: color 0.2s ease;
+  transition: color 180ms var(--ease-out);
 }
 
 .search-wrap:focus-within .search-icon {
-  color: var(--accent, #ff2e88);
+  color: var(--accent);
 }
 
 .search-input {
@@ -67,38 +68,36 @@
   background: none;
   border: none;
   outline: none;
-  color: #f5f5f5;
+  color: var(--text-strong);
   font-size: 0.9rem;
   font-family: inherit;
 }
 
 .search-input::placeholder {
-  color: #737373;
+  color: var(--text-faint);
 }
 
 .search-clear {
   background: none;
   border: none;
-  color: #737373;
+  color: var(--text-faint);
   font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
   padding: 0 0.15rem;
-  transition: color 0.2s ease;
+  transition: color 180ms var(--ease-out);
 }
 
 .search-clear:hover {
-  color: #fff;
+  color: var(--text-strong);
 }
 
 
 .lib-topic-group {
   position: relative;
-  background: var(--surface);
-  border: 1px solid #262626;
-  border-radius: 20px;
+  composes: card;
+  border-radius: var(--radius-xl);
   padding: 1.25rem 1.35rem 1.1rem;
-  animation: fadeUp 0.4s ease backwards;
 }
 
 .lib-topic-group::before {
@@ -109,9 +108,9 @@
   bottom: 1.4rem;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--topic-color, #ff2e88);
+  background: var(--topic-color, var(--accent));
   opacity: 0.7;
-  transition: opacity 0.2s ease;
+  transition: opacity 180ms var(--ease-out);
 }
 
 .lib-topic-group:hover::before {
@@ -144,22 +143,17 @@
 .lib-topic-name {
   font-size: 1rem;
   font-weight: 600;
-  color: #f5f5f5;
+  color: var(--text-strong);
   margin: 0;
   letter-spacing: -0.01em;
 }
 
 .lib-topic-count {
+  composes: badge-neutral;
   margin-left: auto;
   font-size: 0.68rem;
-  font-weight: 700;
-  color: #a3a3a3;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  background: var(--surface-3);
-  border: 1px solid #262626;
   padding: 0.28rem 0.65rem;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 
 .lib-lesson-list {
@@ -174,18 +168,18 @@
   gap: 0.75rem;
   padding: 0.65rem 0.75rem;
   margin: 0 -0.75rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   text-decoration: none;
-  color: #a3a3a3;
+  color: var(--text-muted);
   font-size: 0.9rem;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  transition: background 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
 .lib-lesson-row:hover {
   background: var(--surface-3);
-  border-color: #262626;
-  color: #fff;
+  border-color: var(--border-subtle);
+  color: var(--text-strong);
 }
 
 .lib-lesson-title {
@@ -197,14 +191,9 @@
 }
 
 .lib-difficulty {
+  composes: difficulty-badge;
   font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   padding: 0.22rem 0.55rem;
-  border-radius: 7px;
-  border: 1px solid #262626;
-  flex-shrink: 0;
 }
 
 .lib-lesson-progress {
@@ -217,20 +206,20 @@
 .lib-mini-bar {
   width: 56px;
   height: 4px;
-  background: #262626;
-  border-radius: 2px;
+  background: var(--border-subtle);
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .lib-mini-fill {
   height: 100%;
-  border-radius: 2px;
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: var(--radius-full);
+  transition: width 400ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .lib-lesson-score {
   font-size: 0.72rem;
-  color: #737373;
+  color: var(--text-faint);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   width: 34px;
@@ -240,10 +229,10 @@
 .lib-empty {
   text-align: center;
   padding: 3rem 1rem;
-  color: #737373;
+  color: var(--text-faint);
   font-size: 0.9rem;
-  border: 1px dashed #333333;
-  border-radius: 16px;
+  border: 1px dashed var(--border-emphasis);
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
 }
 
@@ -255,26 +244,26 @@
   width: 100%;
   padding: 0.9rem;
   background: var(--surface-2);
-  border: 1.5px dashed #333333;
-  border-radius: 16px;
-  color: #737373;
+  border: 1.5px dashed var(--border-emphasis);
+  border-radius: var(--radius-lg);
+  color: var(--text-faint);
   font-size: 0.9rem;
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease,
-              background 0.2s ease, border-style 0.2s ease;
+  transition: color 180ms var(--ease-out), border-color 180ms var(--ease-out),
+              background 180ms var(--ease-out), border-style 180ms var(--ease-out);
 }
 
 .generate-btn:hover {
-  border-color: rgba(255, 46, 136, 0.5);
+  border-color: var(--accent-border);
   border-style: solid;
-  color: var(--accent, #ff2e88);
-  background: rgba(255, 46, 136, 0.08);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .generate-btn svg {
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .generate-btn:hover svg {
@@ -289,8 +278,8 @@
   margin-top: 1.5rem;
   padding: 0.9rem 1rem;
   background: var(--surface-2);
-  border: 1.5px dashed #333333;
-  border-radius: 16px;
+  border: 1.5px dashed var(--border-emphasis);
+  border-radius: var(--radius-lg);
 }
 
 .generate-form .search-input {
@@ -299,22 +288,19 @@
 }
 
 .generate-difficulty {
+  composes: input;
   padding: 0.5rem 0.6rem;
-  font: inherit;
   font-size: 0.85rem;
-  color: #f5f5f5;
-  background: var(--surface);
-  border: 1px solid #262626;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   cursor: pointer;
+  min-height: auto;
 }
 
 .generate-submit {
+  composes: btn-primary;
   width: auto;
   padding: 0.6rem 1.1rem;
-  border-style: solid;
-  border-radius: 12px;
-  color: var(--text);
+  border-radius: var(--radius-md);
 }
 
 .generate-submit:disabled {
@@ -326,21 +312,21 @@
   padding: 0.5rem;
   font: inherit;
   font-size: 0.85rem;
-  color: #737373;
+  color: var(--text-faint);
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .generate-cancel:hover {
-  color: #f5f5f5;
+  color: var(--text-strong);
 }
 
 .generate-error {
   flex-basis: 100%;
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
-  color: #f87171;
+  color: var(--danger);
 }
 
 @media (max-width: 768px) {
@@ -458,32 +444,4 @@
   .search-wrap {
     transition: none;
   }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes optionIn {
-  from { opacity: 0; transform: translateX(-8px); }
-  to   { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes popIn {
-  0%   { opacity: 0; transform: scale(0.5); }
-  100% { opacity: 1; transform: scale(1); }
-}
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%      { transform: translateX(-4px); }
-  40%      { transform: translateX(4px); }
-  60%      { transform: translateX(-2px); }
-  80%      { transform: translateX(2px); }
 }

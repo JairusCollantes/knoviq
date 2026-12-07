@@ -6,8 +6,9 @@
   --surface-3: #1d1920;
 
   --border: #292530;
-  --border-strong: #38333f;
-  --border-hover: #4a4452;
+  --border-subtle: #262626;
+  --border-default: #38333f;
+  --border-emphasis: #4a4452;
 
   --text-strong: #ffffff;
   --text: #f5f3f6;
@@ -62,6 +63,21 @@ html {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 200ms;
   --dur-med: 280ms;
+}
+
+:root {
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.3), 0 4px 8px rgba(0,0,0,0.2);
+  --shadow-2: 0 2px 4px rgba(0,0,0,0.35), 0 12px 24px rgba(0,0,0,0.25);
+  --shadow-3: 0 4px 8px rgba(0,0,0,0.4), 0 24px 48px rgba(0,0,0,0.3);
+  --shadow-glow: 0 0 0 1px var(--accent-border), 0 8px 30px -12px rgba(255,46,136,0.35);
+
+  /* Radius scale */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 }
 
 :focus-visible {
@@ -317,37 +333,14 @@ button:disabled {
   font: inherit;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 .skeleton {
   position: relative;
   overflow: hidden;
   background: var(--surface-3);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   min-height: 1em;
   color: transparent;
   user-select: none;
-}
-
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 20%,
-    color-mix(in srgb, var(--text-strong) 8%, transparent) 50%,
-    transparent 80%
-  );
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes skeleton-shimmer {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
 }
 
 .visually-hidden {
