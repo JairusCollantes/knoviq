@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, X, RotateCcw, LibraryBig } from 'lucide-react';
+import { ArrowLeft, Check, X, RotateCcw, LibraryBig, Sparkles } from 'lucide-react';
 import { api } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
 import './Results.css';
@@ -69,6 +69,165 @@ function normalizeAttempt(raw) {
   };
 }
 
+const TYPE_LABELS = {
+  multiple_choice: 'Multiple choice',
+  fill_blank: 'Fill-in-blank',
+  fill_in_blank: 'Fill-in-blank',
+  matching: 'Matching',
+  true_false: 'True / false',
+};
+
+function typeLabel(type) {
+  if (TYPE_LABELS[type]) return TYPE_LABELS[type];
+  const spaced = type.replace(/_/g, ' ');
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function ScoreRing({ pct, correctCount, total, accent }) {
+  const radius = 44;
+  const circumference = 2 * Math.PI * radius;
+  const [display, setDisplay] = useState(() => (prefersReducedMotion() ? pct : 0));
+  const [drawn, setDrawn] = useState(() => prefersReducedMotion());
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+
+    let raf = 0;
+    let drawFrame = 0;
+    const duration = 900;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(eased * pct));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    drawFrame = requestAnimationFrame(() => setDrawn(true));
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(drawFrame);
+    };
+  }, [pct]);
+
+  return (
+    <div
+      className="score-ring-wrap"
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={`Score ${pct} percent, ${correctCount} of ${total} correct`}
+    >
+      <svg className="score-ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle className="score-ring-track" cx="50" cy="50" r={radius} />
+        <circle
+          className="score-ring-progress"
+          cx="50"
+          cy="50"
+          r={radius}
+          style={{
+            stroke: accent,
+            strokeDasharray: circumference,
+            strokeDashoffset: drawn ? circumference * (1 - pct / 100) : circumference,
+          }}
+        />
+      </svg>
+      <div className="score-ring-center">
+        <span className="score-pct">{display}%</span>
+        <span className="score-fraction">
+          {correctCount}/{total} correct
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Confetti({ active, accent }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (!active || prefersReducedMotion()) return undefined;
+
+    let raf = 0;
+    let stop = () => {};
+
+    // Let the score ring finish drawing before the burst lands.
+    const startTimer = setTimeout(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.scale(dpr, dpr);
+
+      const colors = [accent, '#ffffff', '#ffd166', '#06d6a0', '#118ab2'];
+      const particles = Array.from({ length: 160 }, (_, i) => ({
+        x: w / 2 + (Math.random() - 0.5) * 80,
+        y: h * 0.42,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 13 - 5,
+        size: 4 + Math.random() * 7,
+        color: colors[i % colors.length],
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.4,
+      }));
+
+      const start = performance.now();
+      const life = 2400;
+      const tick = (now) => {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, w, h);
+        let alive = false;
+        for (const p of particles) {
+          p.vy += 0.38;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          const alpha = Math.max(0, 1 - elapsed / life);
+          if (alpha > 0 && p.y < h + 30) alive = true;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.62);
+          ctx.restore();
+        }
+        if (alive && elapsed < life) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, w, h);
+        }
+      };
+      raf = requestAnimationFrame(tick);
+      stop = () => cancelAnimationFrame(raf);
+    }, 900);
+
+    return () => {
+      clearTimeout(startTimer);
+      stop();
+    };
+  }, [active, accent]);
+
+  if (!active) return null;
+  return <canvas ref={canvasRef} className="confetti-canvas" aria-hidden="true" />;
+}
+
 export default function Results() {
   const { attemptId } = useParams();
   const navigate = useNavigate();
@@ -131,13 +290,25 @@ export default function Results() {
   }
 
   const total = data.answers.length;
-  const creditOf = (a) => (Number.isFinite(a.credit) ? a.credit : (a.isCorrect ? 1 : 0));
+  const creditOf = (a) => (Number.isFinite(a.credit) ? a.credit : a.isCorrect ? 1 : 0);
   const totalCredit = data.answers.reduce((sum, a) => sum + creditOf(a), 0);
   const correctCount = data.answers.filter((a) => creditOf(a) === 1).length;
   const partialCount = data.answers.filter((a) => creditOf(a) > 0 && creditOf(a) < 1).length;
   const wrongCount = total - correctCount - partialCount;
   const pct = total === 0 ? 0 : Math.round((totalCredit / total) * 100);
   const accent = data.topicColor;
+
+  const typeStats = (() => {
+    const map = new Map();
+    for (const a of data.answers) {
+      const type = a.type || 'multiple_choice';
+      if (!map.has(type)) map.set(type, { type, total: 0, correct: 0 });
+      const entry = map.get(type);
+      entry.total += 1;
+      if (creditOf(a) === 1) entry.correct += 1;
+    }
+    return Array.from(map.values());
+  })();
 
   return (
     <div className="results">
@@ -147,6 +318,8 @@ export default function Results() {
       </header>
 
       <section className="score-card">
+        <Confetti key={data.id || attemptId} active={pct === 100} accent={accent} />
+
         <div className="score-top">
           <span className="learn-topic-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
             <span className="badge-icon" style={{ color: accent }}>
@@ -163,21 +336,14 @@ export default function Results() {
 
         <h2 className="score-title">{data.lessonTitle}</h2>
 
+        {pct === 100 && (
+          <span className="perfect-badge">
+            <Sparkles size={14} aria-hidden="true" /> Perfect score
+          </span>
+        )}
+
         <div className="score-main">
-          <div
-            className="score-number"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Score ${pct} percent, ${correctCount} of ${total} correct`}
-            style={{ borderColor: `color-mix(in srgb, ${accent} 36%, transparent)` }}
-          >
-            <span className="score-pct">{pct}%</span>
-            <span className="score-fraction">
-              {correctCount}/{total} correct
-            </span>
-          </div>
+          <ScoreRing pct={pct} correctCount={correctCount} total={total} accent={accent} />
           <div className="score-bars">
             <div
               className="progress-bar-track"
@@ -202,6 +368,18 @@ export default function Results() {
                 <X size={14} aria-hidden="true" /> {wrongCount} wrong
               </span>
             </div>
+            {typeStats.length > 1 && (
+              <div className="type-breakdown" aria-label="Breakdown by question type">
+                {typeStats.map((t) => (
+                  <span key={t.type} className="type-chip">
+                    <span className="type-chip-name">{typeLabel(t.type)}</span>
+                    <span className="type-chip-score">
+                      {t.correct}/{t.total}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
