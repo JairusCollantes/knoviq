@@ -6,6 +6,7 @@
   border-radius: 20px;
   padding: 1.25rem 1.5rem;
   text-decoration: none;
+  box-shadow: var(--shadow-1);
   transition: border-color var(--dur-fast, 200ms) var(--ease-out, ease), transform var(--dur-med, 280ms) var(--ease-spring, ease), box-shadow var(--dur-med, 280ms) ease;
   animation: fadeUp 0.35s ease;
 }
@@ -32,13 +33,13 @@
 .continue-card:hover {
   border-color: var(--accent-border);
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px -12px rgba(20, 8, 16, 0.8), 0 8px 30px -14px rgba(255, 46, 136, 0.28);
+  box-shadow: var(--shadow-2);
 }
 
 .continue-hero {
   padding: 1.5rem 1.75rem;
   border-left-width: 3px;
-  box-shadow: 0 12px 32px -12px rgba(20, 8, 16, 0.8), 0 8px 30px -14px rgba(255, 46, 136, 0.28);
+  box-shadow: var(--shadow-2);
 }
 
 .continue-hero .continue-title {

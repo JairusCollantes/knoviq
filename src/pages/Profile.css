@@ -34,6 +34,7 @@
   padding: 1.5rem;
   margin-bottom: 2rem;
   animation: fadeUp 0.35s ease;
+  box-shadow: var(--shadow-2);
 }
 
 .avatar {
@@ -45,7 +46,7 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--accent) 20%, #b3125f 130%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 24px -10px rgba(255, 46, 136, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), var(--shadow-glow);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #fff;
   font-size: 1.4rem;
@@ -113,6 +114,7 @@
   border-radius: 20px;
   padding: 1.25rem;
   margin: -1rem 0 2rem;
+  box-shadow: var(--shadow-2);
 }
 
 .profile-edit-field {
@@ -171,6 +173,7 @@
   border: 1px solid #262626;
   border-radius: 20px;
   padding: 1.25rem;
+  box-shadow: var(--shadow-1);
 }
 
 .prof-data__lead {
@@ -309,6 +312,7 @@
   align-items: flex-start;
   gap: 0.35rem;
   animation: fadeUp 0.35s ease backwards;
+  box-shadow: var(--shadow-1);
 }
 
 .stat-card:nth-child(1) { animation-delay: 0.03s; }
@@ -356,6 +360,7 @@
   border-radius: 20px;
   padding: 0.6rem 1.1rem;
   animation: fadeUp 0.35s ease;
+  box-shadow: var(--shadow-1);
 }
 
 .prof-mastery-row {
@@ -446,6 +451,7 @@
   border-radius: 20px;
   padding: 0.6rem 1.1rem;
   animation: fadeUp 0.35s ease;
+  box-shadow: var(--shadow-1);
 }
 
 .lib-lesson-row {
@@ -525,6 +531,7 @@
   border-radius: 20px;
   padding: 0.4rem 1.1rem;
   animation: fadeUp 0.35s ease;
+  box-shadow: var(--shadow-1);
 }
 
 .activity-item {
@@ -611,6 +618,7 @@
   cursor: pointer;
   width: 100%;
   box-sizing: border-box;
+  box-shadow: var(--shadow-1);
 }
 
 .topic-chip:hover {
