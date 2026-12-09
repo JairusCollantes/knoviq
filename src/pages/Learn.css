@@ -18,7 +18,6 @@
 }
 
 .back-btn {
-  composes: btn-ghost;
   gap: 0.4rem;
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius-md);
@@ -34,15 +33,19 @@
 }
 
 .learn-topic-badge {
-  composes: badge-accent;
   gap: 0.35rem;
   font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-sm);
 }
 
 .badge-icon {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   line-height: 0;
 }
 
@@ -65,16 +68,10 @@
 }
 
 .learn-progress-track {
-  composes: progress-track;
   margin-bottom: 2rem;
 }
 
-.learn-progress-fill {
-  composes: progress-fill;
-}
-
 .study-card {
-  composes: card-elevated;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -105,15 +102,11 @@
 }
 
 .ai-badge {
-  composes: badge-neutral;
   border-style: dashed;
   padding: 0.35rem 0.65rem;
   font-size: 0.68rem;
   font-weight: 600;
-}
-
-.difficulty-badge {
-  composes: difficulty-badge;
+  text-transform: none;
 }
 
 .study-intro {
@@ -224,14 +217,12 @@
 .start-quiz-btn {
   margin-top: auto;
   width: 100%;
-  composes: btn-primary;
   padding: 1rem;
   border-radius: var(--radius-lg);
   font-size: 0.95rem;
 }
 
 .question-card {
-  composes: card-elevated;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -239,7 +230,6 @@
 
 .question-number {
   align-self: flex-start;
-  composes: badge-neutral;
   font-size: 0.6875rem;
   padding: 0.35rem 0.75rem;
   border-radius: var(--radius-full);
@@ -263,7 +253,6 @@
 }
 
 .blank-input {
-  composes: input;
   padding: 0.95rem 1.1rem;
   border-radius: var(--radius-lg);
   font-size: 0.95rem;
@@ -326,7 +315,6 @@
 }
 
 .match-select {
-  composes: select;
   flex: 1;
   min-width: 0;
   padding: 0.6rem 0.75rem;
@@ -345,10 +333,6 @@
 
 .match-icon-correct { color: var(--success); }
 .match-icon-wrong { color: var(--danger); }
-
-.answer-reveal {
-  composes: answer-reveal;
-}
 
 .options-list {
   display: flex;
@@ -466,22 +450,8 @@
 .option-btn.wrong  .option-icon { color: var(--danger); }
 
 .explanation {
-  composes: explanation;
   margin-bottom: 1.5rem;
 }
-
-.explanation-correct {
-  composes: explanation-correct;
-}
-
-.explanation-partial {
-  composes: explanation-partial;
-}
-
-.explanation-wrong {
-  composes: explanation-wrong;
-}
-
 
 .question-actions {
   display: flex;
@@ -491,13 +461,16 @@
 .check-btn,
 .next-btn {
   flex: 1;
-  composes: btn-primary;
-  gap: 0.4rem;
+  min-height: 52px;
+  gap: 0.5rem;
   border-radius: var(--radius-lg);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .check-btn:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 

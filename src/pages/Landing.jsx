@@ -183,7 +183,7 @@ function QuizCard({
               </span>
               <span className="l-quiz__opt-text">{option}</span>
               {checked && option === answer && (
-                <Check className="l-quiz__check" size={16} strokeWidth={2.4} aria-hidden="true" />
+                <Check className="l-quiz__check" size={18} strokeWidth={2.4} aria-hidden="true" />
               )}
             </button>
           );

@@ -95,7 +95,6 @@
 
 .lib-topic-group {
   position: relative;
-  composes: card;
   border-radius: var(--radius-xl);
   padding: 1.25rem 1.35rem 1.1rem;
 }
@@ -149,9 +148,9 @@
 }
 
 .lib-topic-count {
-  composes: badge-neutral;
   margin-left: auto;
   font-size: 0.68rem;
+  letter-spacing: 0.08em;
   padding: 0.28rem 0.65rem;
   border-radius: var(--radius-sm);
 }
@@ -191,7 +190,6 @@
 }
 
 .lib-difficulty {
-  composes: difficulty-badge;
   font-size: 0.62rem;
   padding: 0.22rem 0.55rem;
 }
@@ -288,7 +286,6 @@
 }
 
 .generate-difficulty {
-  composes: input;
   padding: 0.5rem 0.6rem;
   font-size: 0.85rem;
   border-radius: var(--radius-md);
@@ -297,7 +294,6 @@
 }
 
 .generate-submit {
-  composes: btn-primary;
   width: auto;
   padding: 0.6rem 1.1rem;
   border-radius: var(--radius-md);

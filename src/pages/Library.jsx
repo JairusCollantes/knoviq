@@ -141,13 +141,13 @@ export default function Library() {
 
       <div className="lib-topics">
         {filteredTopics.map((topic) => (
-          <div key={topic.id} className="lib-topic-group" style={{ '--topic-color': topic.color }}>
+          <div key={topic.id} className="card lib-topic-group" style={{ '--topic-color': topic.color }}>
             <div className="lib-topic-header">
               <span className="lib-topic-icon" style={{ color: topic.color }}>
                 <topic.icon />
               </span>
               <h2 className="lib-topic-name">{topic.name}</h2>
-              <span className="lib-topic-count">
+              <span className="badge-neutral lib-topic-count">
                 {topic.lessons.length} {topic.lessons.length === 1 ? 'lesson' : 'lessons'}
               </span>
             </div>
@@ -159,7 +159,7 @@ export default function Library() {
                   <Link key={lesson.id} to={`/learn/${lesson.id}`} className="lib-lesson-row">
                     <span className="lib-lesson-title">{lesson.title}</span>
                     <span
-                      className="lib-difficulty"
+                      className="difficulty-badge lib-difficulty"
                       style={{ background: `color-mix(in srgb, ${topic.color} 14%, transparent)`, color: topic.color }}
                     >
                       {lesson.difficulty}
@@ -220,7 +220,7 @@ export default function Library() {
             }}
           />
           <select
-            className="generate-difficulty"
+            className="input generate-difficulty"
             value={difficulty}
             disabled={generating}
             aria-label="Difficulty"
@@ -230,7 +230,7 @@ export default function Library() {
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
           </select>
-          <button type="submit" className="generate-btn generate-submit" disabled={generating || !topicInput.trim()}>
+          <button type="submit" className="btn-primary generate-btn generate-submit" disabled={generating || !topicInput.trim()}>
             {generating ? 'Generating… (~15s)' : 'Generate'}
           </button>
           <button

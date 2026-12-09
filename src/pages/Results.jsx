@@ -270,19 +270,19 @@ export default function Results() {
           <p className="res-subtitle">Review your answers and keep the streak going.</p>
         </header>
 
-        <section className="not-found-card">
+        <section className="card card-elevated not-found-card">
           <h2 className="not-found-title">Attempt not found</h2>
           <p className="not-found-text">
             This attempt{attemptId ? ` (${attemptId})` : ''} doesn&apos;t exist or belongs to another account.
           </p>
           <div className="score-actions">
-            <Link to="/library" className="ghost-btn">
+            <Link to="/library" className="btn-ghost ghost-btn">
               <LibraryBig size={16} /> Library
             </Link>
           </div>
         </section>
 
-        <button className="back-btn res-back" onClick={() => navigate('/library')}>
+        <button className="btn-ghost back-btn res-back" onClick={() => navigate('/library')}>
           <ArrowLeft size={18} /> Back to Library
         </button>
       </div>
@@ -317,13 +317,13 @@ export default function Results() {
         <p className="res-subtitle">Review your answers and keep the streak going.</p>
       </header>
 
-      <section className="score-card">
+      <section className="card card-elevated score-card">
         <Confetti key={data.id || attemptId} active={pct === 100} accent={accent} />
 
         <div className="score-top">
-          <span className="learn-topic-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
+          <span className="badge-accent learn-topic-badge" style={{ background: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
             <span className="badge-icon" style={{ color: accent }}>
-              <data.topicIcon size={14} />
+              <data.topicIcon size={16} />
             </span>
             {data.topicName}
           </span>
@@ -346,25 +346,25 @@ export default function Results() {
           <ScoreRing pct={pct} correctCount={correctCount} total={total} accent={accent} />
           <div className="score-bars">
             <div
-              className="progress-bar-track"
+              className="progress-track progress-bar-track"
               role="progressbar"
               aria-valuenow={pct}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label="Score progress"
             >
-              <div className="progress-bar-fill" aria-hidden="true" style={{ width: `${pct}%`, background: accent }} />
+              <div className="progress-fill progress-bar-fill" aria-hidden="true" style={{ width: `${pct}%`, background: accent }} />
             </div>
             <div className="score-stats">
-              <span className="stat-pill good">
+              <span className="badge badge-success stat-pill good">
                 <Check size={14} aria-hidden="true" /> {correctCount} correct
               </span>
               {partialCount > 0 && (
-                <span className="stat-pill partial">
+                <span className="badge badge-warning stat-pill partial">
                   {partialCount} partial
                 </span>
               )}
-              <span className="stat-pill bad">
+              <span className="badge badge-danger stat-pill bad">
                 <X size={14} aria-hidden="true" /> {wrongCount} wrong
               </span>
             </div>
@@ -386,14 +386,14 @@ export default function Results() {
         <div className="score-actions">
           {data.lessonId && (
             <button
-              className="check-btn"
+              className="btn-primary check-btn"
               style={{ background: accent }}
               onClick={() => navigate(`/learn/${data.lessonId}`)}
             >
               <RotateCcw size={16} /> Retake Quiz
             </button>
           )}
-          <Link to="/library" className="ghost-btn">
+          <Link to="/library" className="btn-ghost ghost-btn">
             <LibraryBig size={16} /> Library
           </Link>
         </div>
@@ -405,10 +405,10 @@ export default function Results() {
           {data.answers.map((a, i) => {
             const verdict = verdictOf(a);
             return (
-            <li key={i} className={`review-item ${verdict}`}>
+            <li key={i} className={`card review-item ${verdict}`}>
             <article aria-label={`Question ${i + 1}: ${verdictLabel(a)}`}>
               <div className="review-header">
-                <span className="review-num">Q{i + 1}</span>
+                <span className="badge-neutral review-num">Q{i + 1}</span>
                 <span className={`review-verdict ${verdict}`}>
                   {verdict === 'good' ? <Check size={14} aria-hidden="true" /> : verdict === 'partial' ? null : <X size={14} aria-hidden="true" />}
                   {verdictLabel(a)}
@@ -444,7 +444,7 @@ export default function Results() {
                 </div>
               )}
               {a.explanation && (
-                <div className={`explanation ${verdict === 'good' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`}>
+                <div className={`explanation explanation-${verdict === 'good' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`}>
                   <p>{a.explanation}</p>
                 </div>
               )}
@@ -455,7 +455,7 @@ export default function Results() {
         </ol>
       </section>
 
-      <button className="back-btn res-back" onClick={() => navigate('/library')}>
+      <button className="btn-ghost back-btn res-back" onClick={() => navigate('/library')}>
         <ArrowLeft size={18} /> Back to Library
       </button>
     </div>

@@ -26,7 +26,6 @@
 }
 
 .score-card {
-  composes: card-elevated;
   position: relative;
   overflow: hidden;
   padding: 2rem;
@@ -69,20 +68,20 @@
 }
 
 .learn-topic-badge {
-  composes: badge-accent;
   gap: 0.35rem;
   font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-sm);
 }
 
 .badge-icon {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   line-height: 0;
-}
-
-.difficulty-badge {
-  composes: difficulty-badge;
 }
 
 .score-title {
@@ -159,12 +158,7 @@
   gap: 0.85rem;
 }
 
-.progress-bar-track {
-  composes: progress-track;
-}
-
 .progress-bar-fill {
-  composes: progress-fill;
   transition: width 400ms var(--ease-out);
 }
 
@@ -204,25 +198,12 @@
 }
 
 .stat-pill {
-  composes: badge;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 0.35rem 0.75rem;
   border-radius: var(--radius-md);
   text-transform: none;
   letter-spacing: 0;
-}
-
-.stat-pill.good {
-  composes: badge-success;
-}
-
-.stat-pill.bad {
-  composes: badge-danger;
-}
-
-.stat-pill.partial {
-  composes: badge-warning;
 }
 
 .score-actions {
@@ -232,14 +213,16 @@
 
 .check-btn {
   flex: 1;
-  composes: btn-primary;
-  gap: 0.4rem;
+  min-height: 52px;
+  gap: 0.5rem;
   border-radius: var(--radius-lg);
+  font-size: 1rem;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .ghost-btn {
-  composes: btn-ghost;
+  min-height: 52px;
   padding: 1rem 1.1rem;
   border-radius: var(--radius-lg);
   font-size: 0.9rem;
@@ -269,7 +252,6 @@
 }
 
 .review-item {
-  composes: card;
   border-radius: var(--radius-xl);
   padding: 1.25rem 1.35rem;
 }
@@ -288,7 +270,6 @@
 }
 
 .review-num {
-  composes: badge-neutral;
   font-size: 0.6875rem;
   padding: 0.35rem 0.75rem;
   border-radius: var(--radius-full);
@@ -356,24 +337,7 @@
   font-weight: 600;
 }
 
-.explanation {
-  composes: explanation;
-}
-
-.explanation.correct {
-  composes: explanation-correct;
-}
-
-.explanation.partial {
-  composes: explanation-partial;
-}
-
-.explanation.wrong {
-  composes: explanation-wrong;
-}
-
 .back-btn {
-  composes: btn-ghost;
   gap: 0.4rem;
   padding: 0.5rem 0.85rem;
   border-radius: var(--radius-md);
@@ -395,7 +359,6 @@
 }
 
 .not-found-card {
-  composes: card-elevated;
   padding: 2rem;
   margin-bottom: 2rem;
 }
