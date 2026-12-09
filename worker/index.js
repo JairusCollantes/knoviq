@@ -8,12 +8,12 @@ const SYSTEM_PROMPT = `You write short interactive study lessons. Reply with a s
   "concepts": [{ "title": string, "explanation": string }],
   "questions": [ ... ]
 }
-Write exactly 4 concepts and exactly 15 questions. Every question has "type", "question" and "explanation". Mix them in this order:
-- Questions 1-6: { "type": "multiple_choice", "options": [4 distinct strings], "answer": "one of the options" }
-- Questions 7-9: { "type": "true_false", "options": ["True", "False"], "answer": "True" or "False" }
-- Questions 10-12: { "type": "fill_blank", "question": string containing ___, "answer": string, "accepted_answers": [short alternative spellings] }
-- Questions 13-15: { "type": "matching", "pairs": [exactly 4 objects { "left": string, "right": string }] }
-Answers must be short and unambiguous. Only use these four types.`;
+Write exactly 4 concepts and exactly 15 questions. Every question object must include "type", "question" and a non-empty "explanation" that says why the answer is right. Mix them in this order:
+- Questions 1-6: { "type": "multiple_choice", "question": string, "options": [4 distinct strings], "answer": "one of the options", "explanation": string }
+- Questions 7-9: { "type": "true_false", "question": string, "options": ["True", "False"], "answer": "True" or "False", "explanation": string }
+- Questions 10-12: { "type": "fill_blank", "question": string containing ___, "answer": string, "accepted_answers": [short alternative spellings], "explanation": string }
+- Questions 13-15: { "type": "matching", "question": string, "pairs": [exactly 4 objects { "left": string, "right": string }], "explanation": string }
+Answers must be short and unambiguous. Never omit "explanation". Only use these four types.`;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -80,7 +80,7 @@ export default {
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.4,
-        max_completion_tokens: 4000,
+        max_completion_tokens: 6000,
         reasoning_effort: 'low',
         response_format: { type: 'json_object' },
         messages: [

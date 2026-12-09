@@ -388,7 +388,7 @@ export default function Learn() {
           {checked && (
             <div className={`explanation explanation-${verdictClass}`} role="status">
               <strong>{verdictText}</strong>
-              <p>{feedback?.explanation}</p>
+              <p>{feedback?.explanation || 'No explanation was generated for this question.'}</p>
             </div>
           )}
 

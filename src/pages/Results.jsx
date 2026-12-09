@@ -443,9 +443,9 @@ export default function Results() {
                   )}
                 </div>
               )}
-              {a.explanation && (
+              {(a.explanation || verdict !== 'good') && (
                 <div className={`explanation explanation-${verdict === 'good' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`}>
-                  <p>{a.explanation}</p>
+                  <p>{a.explanation || 'No explanation was generated for this question.'}</p>
                 </div>
               )}
             </article>

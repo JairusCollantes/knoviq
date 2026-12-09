@@ -11,14 +11,10 @@ function fail(message) {
   throw new Error(`Invalid lesson: ${message}`);
 }
 
-function clip(value, max) {
+function clip(value, max, what = 'text') {
   const text = typeof value === 'string' ? value.trim() : '';
-  if (!text) fail('missing text');
+  if (!text) fail(`missing ${what}`);
   return text.slice(0, max);
-}
-
-function optionalText(value, max) {
-  return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
 
 function take(value, min, max, what) {
@@ -36,7 +32,7 @@ function normalizeQuestion(raw, index) {
   const base = {
     type: raw.type,
     question: clip(raw.question, 500),
-    explanation: optionalText(raw.explanation, 600),
+    explanation: clip(raw.explanation, 600, 'explanation'),
   };
 
   if (raw.type === 'matching') {

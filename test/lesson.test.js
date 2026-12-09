@@ -69,6 +69,18 @@ test('rejects a multiple-choice answer that is not an option', () => {
   });
 });
 
+test('rejects a missing explanation', () => {
+  reject((data) => {
+    delete data.questions[0].explanation;
+  }, /missing explanation/);
+});
+
+test('rejects a blank explanation', () => {
+  reject((data) => {
+    data.questions[2].explanation = '   ';
+  }, /missing explanation/);
+});
+
 test('rejects duplicate options', () => {
   reject((data) => {
     data.questions[0].options = ['Chloroplast', 'Chloroplast'];
