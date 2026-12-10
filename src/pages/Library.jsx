@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Plus } from 'lucide-react';
+import { Search, Plus, Trash2 } from 'lucide-react';
 import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
 import ContinueCard from '../components/ContinueCard';
+import DeleteModal from '../components/DeleteModal';
 import './Library.css';
 
 function pctOf(lesson) {
@@ -23,6 +24,9 @@ export default function Library() {
   const [lessons, setLessons] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
+  const [deletingLesson, setDeletingLesson] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -57,6 +61,29 @@ export default function Library() {
     } catch (err) {
       setGenError(err?.message || 'Could not generate that lesson.');
       setGenerating(false);
+    }
+  }
+
+  async function handleDeleteLesson() {
+    if (!deletingLesson || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError('');
+    try {
+      await api.deleteLesson(deletingLesson.id);
+      invalidateApi('/api/topics');
+      invalidateApi('/api/lessons');
+      invalidateApi('/api/attempts');
+      invalidateApi('/api/profile');
+      setLessons((prev) => prev.filter((l) => l.id !== deletingLesson.id));
+      const remainingInTopic = lessons.filter((l) => l.topicId === deletingLesson.topicId && l.id !== deletingLesson.id);
+      if (remainingInTopic.length === 0) {
+        setTopics((prev) => prev.filter((t) => t.id !== deletingLesson.topicId));
+      }
+      setDeletingLesson(null);
+    } catch (err) {
+      setDeleteError(err?.message || 'Could not delete lesson.');
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -183,6 +210,18 @@ export default function Library() {
                         {lesson.progress}/{lesson.total}
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      className="lib-lesson-delete"
+                      title="Delete lesson"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setDeletingLesson(lesson);
+                      }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </Link>
                 );
               })}
@@ -255,6 +294,19 @@ export default function Library() {
           <Plus size={16} aria-hidden="true" />
           Generate Lesson
         </button>
+      )}
+
+      {deletingLesson && (
+        <DeleteModal
+          title={deletingLesson.title}
+          onConfirm={handleDeleteLesson}
+          onCancel={() => {
+            setDeletingLesson(null);
+            setDeleteError('');
+          }}
+          deleting={deleteBusy}
+          error={deleteError}
+        />
       )}
     </div>
   );

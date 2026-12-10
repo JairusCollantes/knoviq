@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, Check, X, ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
+import DeleteModal from '../components/DeleteModal';
 import './Learn.css';
 
 function hashString(s) {
@@ -52,6 +53,9 @@ export default function Learn() {
   const [submissions, setSubmissions] = useState([]);
   const [expandedConcept, setExpandedConcept] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -196,6 +200,23 @@ export default function Learn() {
     setFeedback(null);
   }
 
+  async function handleDelete() {
+    if (deleting) return;
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await api.deleteLesson(lessonId);
+      invalidateApi('/api/topics');
+      invalidateApi('/api/lessons');
+      invalidateApi('/api/attempts');
+      invalidateApi('/api/profile');
+      navigate('/library', { replace: true });
+    } catch (err) {
+      setDeleteError(err?.message || 'Could not delete this lesson.');
+      setDeleting(false);
+    }
+  }
+
   function renderQuestionBody() {
     if (q.type === 'matching') {
       return (
@@ -294,6 +315,14 @@ export default function Learn() {
         <span className="learn-counter">
           {phase === 'study' ? 'Study Material' : `${currentQ + 1} / ${totalQ}`}
         </span>
+        <button
+          type="button"
+          className="learn-delete-btn"
+          title="Delete lesson"
+          onClick={() => setShowDelete(true)}
+        >
+          <Trash2 size={18} />
+        </button>
       </div>
 
       <div
@@ -414,6 +443,16 @@ export default function Learn() {
             )}
           </div>
         </div>
+      )}
+
+      {showDelete && (
+        <DeleteModal
+          title={lesson.title}
+          onConfirm={handleDelete}
+          onCancel={() => setShowDelete(false)}
+          deleting={deleting}
+          error={deleteError}
+        />
       )}
     </div>
   );

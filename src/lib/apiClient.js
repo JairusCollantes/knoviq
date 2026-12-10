@@ -70,6 +70,7 @@ export const api = {
     return req(`/api/lessons${q ? `?${q}` : ''}`);
   },
   lesson: (id) => req(`/api/lessons/${id}`),
+  deleteLesson: (id) => req(`/api/lessons/${id}`, { method: 'DELETE' }),
   generateLesson: (payload) => req('/api/lessons/generate', { method: 'POST', body: JSON.stringify(payload) }),
   check: (payload) => req('/api/check', { method: 'POST', body: JSON.stringify(payload) }),
   attempts: (params = {}) => {
