@@ -6,52 +6,24 @@ import { topicIcon } from '../lib/topicIcons';
 import DeleteModal from '../components/DeleteModal';
 import './Learn.css';
 
-function hashString(s) {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function shuffleArray(array, seed) {
-  const rand = mulberry32(seed);
+function shuffleArray(array) {
   const result = [...array];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
+    const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
 }
 
 function shuffledPairRights(pairs) {
-  const rights = pairs.map((pair) => pair.right);
-  const rand = mulberry32(hashString(pairs.map((pair) => pair.left).join('|')));
-  for (let i = rights.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [rights[i], rights[j]] = [rights[j], rights[i]];
-  }
-  return rights;
+  return shuffleArray(pairs.map((pair) => pair.right));
 }
 
-function prepareQuestions(questions, lessonId) {
-  const shuffledQuestions = shuffleArray(questions, hashString(lessonId));
+function prepareQuestions(questions) {
+  const shuffledQuestions = shuffleArray(questions);
   return shuffledQuestions.map((q) => {
     if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
-      const seed = hashString(`${lessonId}|${q.id}`);
-      return { ...q, options: shuffleArray(q.options, seed) };
+      return { ...q, options: shuffleArray(q.options) };
     }
     return q;
   });
@@ -84,8 +56,14 @@ export default function Learn() {
       .lesson(lessonId)
       .then((payload) => {
         if (cancelled) return;
-        const preparedQuestions = prepareQuestions(payload.questions || [], lessonId);
-        setData({ ...payload, questions: preparedQuestions, topic: { ...(payload.topic || {}), icon: topicIcon(payload.topic?.icon) } });
+        const rawQuestions = payload.questions || [];
+        const preparedQuestions = prepareQuestions(rawQuestions);
+        setData({
+          ...payload,
+          rawQuestions,
+          questions: preparedQuestions,
+          topic: { ...(payload.topic || {}), icon: topicIcon(payload.topic?.icon) },
+        });
         setPhase('study');
         setCurrentQ(0);
         setSelected(null);
@@ -409,7 +387,15 @@ export default function Learn() {
 
           <button
             className="btn-primary start-quiz-btn"
-            onClick={() => setPhase('quiz')}
+            onClick={() => {
+              if (data?.rawQuestions) {
+                setData((prev) => ({
+                  ...prev,
+                  questions: prepareQuestions(prev.rawQuestions),
+                }));
+              }
+              setPhase('quiz');
+            }}
             style={{ background: topic.color }}
           >
             Start Quiz →
