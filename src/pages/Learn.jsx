@@ -26,6 +26,16 @@ function mulberry32(seed) {
   };
 }
 
+function shuffleArray(array, seed) {
+  const rand = mulberry32(seed);
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 function shuffledPairRights(pairs) {
   const rights = pairs.map((pair) => pair.right);
   const rand = mulberry32(hashString(pairs.map((pair) => pair.left).join('|')));
@@ -34,6 +44,17 @@ function shuffledPairRights(pairs) {
     [rights[i], rights[j]] = [rights[j], rights[i]];
   }
   return rights;
+}
+
+function prepareQuestions(questions, lessonId) {
+  const shuffledQuestions = shuffleArray(questions, hashString(lessonId));
+  return shuffledQuestions.map((q) => {
+    if (q.type === 'multiple_choice' && Array.isArray(q.options)) {
+      const seed = hashString(`${lessonId}|${q.id}`);
+      return { ...q, options: shuffleArray(q.options, seed) };
+    }
+    return q;
+  });
 }
 
 export default function Learn() {
@@ -63,7 +84,8 @@ export default function Learn() {
       .lesson(lessonId)
       .then((payload) => {
         if (cancelled) return;
-        setData({ ...payload, topic: { ...(payload.topic || {}), icon: topicIcon(payload.topic?.icon) } });
+        const preparedQuestions = prepareQuestions(payload.questions || [], lessonId);
+        setData({ ...payload, questions: preparedQuestions, topic: { ...(payload.topic || {}), icon: topicIcon(payload.topic?.icon) } });
         setPhase('study');
         setCurrentQ(0);
         setSelected(null);
