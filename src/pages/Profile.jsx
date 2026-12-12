@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Download, Flame, Target, Trash2, Trophy } from 'lucide-react';
-import { api, invalidateApi } from '../lib/apiClient';
+import { api } from '../lib/apiClient';
 import { useAuth } from '../hooks/useAuth';
 import { topicIcon } from '../lib/topicIcons';
 import './Profile.css';
@@ -41,9 +41,9 @@ export default function Profile() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
 
-  const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ name: '', handle: '', bio: '' });
-  const [saving, setSaving] = useState(false);
+  // const [editing, setEditing] = useState(false);
+  // const [form, setForm] = useState({ name: '', handle: '', bio: '' });
+  // const [saving, setSaving] = useState(false);
 
   const [dangerBusy, setDangerBusy] = useState('');
   const [dangerError, setDangerError] = useState('');
@@ -88,32 +88,32 @@ export default function Profile() {
     [stats]
   );
 
-  function startEditing() {
-    setForm({
-      name: profile?.name || '',
-      handle: (profile?.handle || '').replace(/^@+/, ''),
-      bio: profile?.bio || '',
-    });
-    setEditing(true);
-    setError('');
-  }
-
-  async function save(e) {
-    e.preventDefault();
-    if (saving) return;
-    setSaving(true);
-    setError('');
-    try {
-      const result = await api.updateProfile(form);
-      setData((prev) => ({ ...prev, profile: result.profile }));
-      invalidateApi('/api/profile');
-      setEditing(false);
-    } catch (err) {
-      setError(err?.message || 'Could not save your profile.');
-    } finally {
-      setSaving(false);
-    }
-  }
+  // function startEditing() {
+  //   setForm({
+  //     name: profile?.name || '',
+  //     handle: (profile?.handle || '').replace(/^@+/, ''),
+  //     bio: profile?.bio || '',
+  //   });
+  //   setEditing(true);
+  //   setError('');
+  // }
+  // 
+  // async function save(e) {
+  //   e.preventDefault();
+  //   if (saving) return;
+  //   setSaving(true);
+  //   setError('');
+  //   try {
+  //     const result = await api.updateProfile(form);
+  //     setData((prev) => ({ ...prev, profile: result.profile }));
+  //     invalidateApi('/api/profile');
+  //     setEditing(false);
+  //   } catch (err) {
+  //     setError(err?.message || 'Could not save your profile.');
+  //   } finally {
+  //     setSaving(false);
+  //   }
+  // }
 
   async function downloadData() {
     if (dangerBusy) return;
@@ -186,71 +186,21 @@ export default function Profile() {
         <p className="prof-subtitle">Your progress and account at a glance.</p>
       </header>
 
-      <section className="profile-hero">
-        <div className="avatar">{initialsOf(profile, email)}</div>
-        <div className="profile-info">
-          <h2 className="profile-name">{name}</h2>
-          <span className="profile-handle">{handleLabel}</span>
-          {profile?.bio && <p className="profile-bio">{profile.bio}</p>}
-          {joined && <span className="profile-joined">Joined {joined}</span>}
-        </div>
-        <button className="edit-btn" type="button" onClick={startEditing}>
-          Edit
-        </button>
-      </section>
-
-      {editing && (
-        <form className="profile-edit" onSubmit={save}>
-          <label className="profile-edit-field">
-            <span>Name</span>
-            <input
-              type="text"
-              value={form.name}
-              maxLength={80}
-              onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-            />
-          </label>
-          <label className="profile-edit-field">
-            <span>Handle</span>
-            <input
-              type="text"
-              value={form.handle}
-              maxLength={40}
-              placeholder="your handle"
-              onChange={(e) => setForm((prev) => ({ ...prev, handle: e.target.value }))}
-            />
-          </label>
-          <label className="profile-edit-field profile-edit-wide">
-            <span>Bio</span>
-            <textarea
-              value={form.bio}
-              maxLength={280}
-              rows={3}
-              onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))}
-            />
-          </label>
-          {error && <p className="profile-edit-error">{error}</p>}
-          <div className="profile-edit-actions">
-            <button type="submit" className="edit-btn" disabled={saving}>
-              {saving ? 'Saving…' : 'Save'}
-            </button>
-            <button
-              type="button"
-              className="edit-btn"
-              onClick={() => {
-                setEditing(false);
-                setError('');
-              }}
-              disabled={saving}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
       <div className="profile-grid">
         <div className="profile-left">
+          <section className="prof-section">
+            <h2 className="section-title">Account</h2>
+            <div className="profile-hero-compact">
+              <div className="avatar">{initialsOf(profile, email)}</div>
+              <div className="profile-info-compact">
+                <h3 className="profile-name-compact">{name}</h3>
+                <span className="profile-handle-compact">{handleLabel}</span>
+                {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
+                {joined && <span className="profile-joined-compact">Joined {joined}</span>}
+              </div>
+            </div>
+          </section>
+
           <section className="prof-section">
             <h2 className="section-title">Stats</h2>
             <div className="stats-grid">
