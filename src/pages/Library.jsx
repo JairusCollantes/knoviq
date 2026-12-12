@@ -154,16 +154,6 @@ export default function Library() {
           onChange={(e) => setSearch(e.target.value)}
           className="search-input"
         />
-        {search && (
-          <button
-            type="button"
-            className="search-clear"
-            onClick={() => setSearch('')}
-            aria-label="Clear search"
-          >
-            ×
-          </button>
-        )}
       </div>
 
       <div className="lib-topics">

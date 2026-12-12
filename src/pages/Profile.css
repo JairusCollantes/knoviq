@@ -166,6 +166,22 @@
   gap: 0.6rem;
 }
 
+/* Profile grid layout: two-column on desktop, single column on mobile */
+.profile-grid {
+  display: grid;
+  gap: 2rem;
+}
+
+.profile-left {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.profile-right {
+  display: grid;
+  gap: 1.5rem;
+}
+
 /* ---------- data controls ---------- */
 
 .prof-data {

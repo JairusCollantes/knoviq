@@ -249,167 +249,173 @@ export default function Profile() {
         </form>
       )}
 
-      <section className="prof-section">
-        <h2 className="section-title">Stats</h2>
-        <div className="stats-grid">
-          {statCards.map((s) => (
-            <div key={s.id} className="stat-card">
-              <span className="stat-icon"><s.icon size={16} /></span>
-              <span className="stat-value">{s.value}</span>
-              <span className="stat-label">{s.label}</span>
+      <div className="profile-grid">
+        <div className="profile-left">
+          <section className="prof-section">
+            <h2 className="section-title">Stats</h2>
+            <div className="stats-grid">
+              {statCards.map((s) => (
+                <div key={s.id} className="stat-card">
+                  <span className="stat-icon"><s.icon size={16} /></span>
+                  <span className="stat-value">{s.value}</span>
+                  <span className="stat-label">{s.label}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <section className="prof-section">
-        <h2 className="section-title">Topic Mastery</h2>
-        {mastery.length === 0 ? (
-          <div className="lib-empty">No topics yet.</div>
-        ) : (
-          <div className="prof-mastery-list">
-            {mastery.map((m) => (
-              <div key={m.topicId} className="prof-mastery-row">
-                <span className="prof-mastery-icon" style={{ color: m.color }}>
-                  <m.icon />
-                </span>
-                <span className="prof-mastery-name">{m.name}</span>
-                <div className="prof-mastery-progress">
-                  <div
-                    className="prof-mastery-bar"
-                    role="progressbar"
-                    aria-valuenow={m.accuracy}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-label={`${m.name} mastery`}
-                  >
-                    <div
-                      className="prof-mastery-fill"
-                      aria-hidden="true"
-                      style={{ width: `${m.accuracy}%`, background: m.color }}
-                    />
-                  </div>
-                  <span className="prof-mastery-score">{m.accuracy}%</span>
-                </div>
-                <span className="prof-mastery-count">
-                  {m.mastered}/{m.total} lessons
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="prof-section">
-        <h2 className="section-title">Recent Activity</h2>
-        {recentAttempts.length === 0 ? (
-          <div className="lib-empty">No quizzes yet. Finish a lesson to see your activity here.</div>
-        ) : (
-          <div className="activity-list">
-            {recentAttempts.map((a) => (
-              <Link key={a.id} to={`/results/${a.id}`} className="activity-item activity-link">
-                <div className="activity-dot-wrap">
-                  <span className={`activity-dot ${a.scorePct >= 90 ? 'complete' : 'practice'}`} />
-                </div>
-                <div className="activity-content">
-                  <span className="activity-text">
-                    {a.lessonTitle || a.topicName || 'Lesson'}
-                  </span>
-                  <span className="activity-score">
-                    {a.correctCount}/{a.total}
-                  </span>
-                </div>
-                <span className="activity-time">{timeAgo(a.createdAt)}</span>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="prof-section">
-        <h2 className="section-title">Your data</h2>
-        <div className="prof-data">
-          <p className="prof-data__lead">
-            Download a copy of your profile, lessons, questions, attempts, and generation history as a
-            JSON file. You can also permanently delete your account and its data.
-          </p>
-
-          <div className="prof-data__actions">
-            <button className="edit-btn" type="button" onClick={downloadData} disabled={!!dangerBusy}>
-              <Download size={15} aria-hidden="true" />
-              {dangerBusy === 'export' ? 'Preparing…' : 'Download my data'}
-            </button>
-            <button
-              className="edit-btn prof-data__danger-btn"
-              type="button"
-              onClick={() => {
-                setConfirmDelete(true);
-                setDeleteText('');
-                setDangerError('');
-              }}
-              disabled={!!dangerBusy || confirmDelete}
-            >
-              <Trash2 size={15} aria-hidden="true" />
-              Delete account
-            </button>
-          </div>
-
-          {confirmDelete && (
-            <div className="prof-data__confirm" role="group" aria-labelledby="prof-delete-title">
-              <p id="prof-delete-title">
-                This permanently deletes your account, profile, lessons, topics, attempts, and
-                generation history. It cannot be undone.
+          <section className="prof-section">
+            <h2 className="section-title">Your data</h2>
+            <div className="prof-data">
+              <p className="prof-data__lead">
+                Download a copy of your profile, lessons, questions, attempts, and generation history as a
+                JSON file. You can also permanently delete your account and its data.
               </p>
-              <label className="prof-data__confirm-field" htmlFor="prof-delete-input">
-                <span>
-                  Type <strong>DELETE</strong> to confirm
-                </span>
-                <input
-                  id="prof-delete-input"
-                  type="text"
-                  value={deleteText}
-                  onChange={(e) => setDeleteText(e.target.value)}
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={dangerBusy === 'delete'}
-                />
-              </label>
+
               <div className="prof-data__actions">
+                <button className="edit-btn" type="button" onClick={downloadData} disabled={!!dangerBusy}>
+                  <Download size={15} aria-hidden="true" />
+                  {dangerBusy === 'export' ? 'Preparing…' : 'Download my data'}
+                </button>
                 <button
                   className="edit-btn prof-data__danger-btn"
                   type="button"
-                  onClick={deleteAccount}
-                  disabled={dangerBusy === 'delete' || deleteText.trim().toUpperCase() !== 'DELETE'}
-                >
-                  {dangerBusy === 'delete' ? 'Deleting…' : 'Delete permanently'}
-                </button>
-                <button
-                  className="edit-btn"
-                  type="button"
                   onClick={() => {
-                    setConfirmDelete(false);
+                    setConfirmDelete(true);
                     setDeleteText('');
                     setDangerError('');
                   }}
-                  disabled={dangerBusy === 'delete'}
+                  disabled={!!dangerBusy || confirmDelete}
                 >
-                  Cancel
+                  <Trash2 size={15} aria-hidden="true" />
+                  Delete account
                 </button>
               </div>
+
+              {confirmDelete && (
+                <div className="prof-data__confirm" role="group" aria-labelledby="prof-delete-title">
+                  <p id="prof-delete-title">
+                    This permanently deletes your account, profile, lessons, topics, attempts, and
+                    generation history. It cannot be undone.
+                  </p>
+                  <label className="prof-data__confirm-field" htmlFor="prof-delete-input">
+                    <span>
+                      Type <strong>DELETE</strong> to confirm
+                    </span>
+                    <input
+                      id="prof-delete-input"
+                      type="text"
+                      value={deleteText}
+                      onChange={(e) => setDeleteText(e.target.value)}
+                      autoComplete="off"
+                      spellCheck={false}
+                      disabled={dangerBusy === 'delete'}
+                    />
+                  </label>
+                  <div className="prof-data__actions">
+                    <button
+                      className="edit-btn prof-data__danger-btn"
+                      type="button"
+                      onClick={deleteAccount}
+                      disabled={dangerBusy === 'delete' || deleteText.trim().toUpperCase() !== 'DELETE'}
+                    >
+                      {dangerBusy === 'delete' ? 'Deleting…' : 'Delete permanently'}
+                    </button>
+                    <button
+                      className="edit-btn"
+                      type="button"
+                      onClick={() => {
+                        setConfirmDelete(false);
+                        setDeleteText('');
+                        setDangerError('');
+                      }}
+                      disabled={dangerBusy === 'delete'}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {dangerError && (
+                <p className="profile-edit-error" role="alert">
+                  {dangerError}
+                </p>
+              )}
+
+              <p className="prof-data__note">
+                Read more in our <Link to="/privacy">Privacy Policy</Link>.
+              </p>
             </div>
-          )}
-
-          {dangerError && (
-            <p className="profile-edit-error" role="alert">
-              {dangerError}
-            </p>
-          )}
-
-          <p className="prof-data__note">
-            Read more in our <Link to="/privacy">Privacy Policy</Link>.
-          </p>
+          </section>
         </div>
-      </section>
+
+        <div className="profile-right">
+          <section className="prof-section">
+            <h2 className="section-title">Topic Mastery</h2>
+            {mastery.length === 0 ? (
+              <div className="lib-empty">No topics yet.</div>
+            ) : (
+              <div className="prof-mastery-list">
+                {mastery.map((m) => (
+                  <div key={m.topicId} className="prof-mastery-row">
+                    <span className="prof-mastery-icon" style={{ color: m.color }}>
+                      <m.icon />
+                    </span>
+                    <span className="prof-mastery-name">{m.name}</span>
+                    <div className="prof-mastery-progress">
+                      <div
+                        className="prof-mastery-bar"
+                        role="progressbar"
+                        aria-valuenow={m.accuracy}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${m.name} mastery`}
+                      >
+                        <div
+                          className="prof-mastery-fill"
+                          aria-hidden="true"
+                          style={{ width: `${m.accuracy}%`, background: m.color }}
+                        />
+                      </div>
+                      <span className="prof-mastery-score">{m.accuracy}%</span>
+                    </div>
+                    <span className="prof-mastery-count">
+                      {m.mastered}/{m.total} lessons
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="prof-section">
+            <h2 className="section-title">Recent Activity</h2>
+            {recentAttempts.length === 0 ? (
+              <div className="lib-empty">No quizzes yet. Finish a lesson to see your activity here.</div>
+            ) : (
+              <div className="activity-list">
+                {recentAttempts.map((a) => (
+                  <Link key={a.id} to={`/results/${a.id}`} className="activity-item activity-link">
+                    <div className="activity-dot-wrap">
+                      <span className={`activity-dot ${a.scorePct >= 90 ? 'complete' : 'practice'}`} />
+                    </div>
+                    <div className="activity-content">
+                      <span className="activity-text">
+                        {a.lessonTitle || a.topicName || 'Lesson'}
+                      </span>
+                      <span className="activity-score">
+                        {a.correctCount}/{a.total}
+                      </span>
+                    </div>
+                    <span className="activity-time">{timeAgo(a.createdAt)}</span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
