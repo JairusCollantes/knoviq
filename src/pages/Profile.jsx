@@ -207,7 +207,7 @@ export default function Profile() {
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
               </div>
               {!editing && (
-                <button className="edit-btn" type="button" onClick={startEditing}>
+                <button className="profile-edit-btn" type="button" onClick={startEditing}>
                   <Pencil size={15} aria-hidden="true" />
                   Edit
                 </button>
