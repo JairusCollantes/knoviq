@@ -203,7 +203,13 @@ export default function Profile() {
                 )}
                 {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
-                {editing ? (
+                {!editing && (
+                  <button className="edit-btn" type="button" onClick={startEditing}>
+                    <Pencil size={15} aria-hidden="true" />
+                    Edit
+                  </button>
+                )}
+                {editing && (
                   <div className="profile-edit-form">
                     <input
                       className="input"
@@ -233,11 +239,6 @@ export default function Profile() {
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <button className="edit-btn" type="button" onClick={startEditing}>
-                    <Pencil size={15} aria-hidden="true" />
-                    Edit
-                  </button>
                 )}
               </div>
             </div>
