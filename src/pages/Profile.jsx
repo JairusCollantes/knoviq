@@ -197,7 +197,7 @@ export default function Profile() {
                 <h3 className="profile-name-compact">
                   {name}
                   {profile?.plan && profile.plan !== 'free' && (
-                    <span className="profile-plan-badge">
+                    <span className={`profile-plan-badge ${profile.plan}`}>
                       {profile.plan}
                     </span>
                   )}

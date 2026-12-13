@@ -47,14 +47,32 @@
 /* Compact profile hero inside left column */
 .profile-hero-compact {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 1.5rem;
   background: var(--surface);
   border: 1px solid #262626;
   border-radius: 24px;
   padding: 1.5rem;
   box-shadow: var(--shadow-2);
+}
+
+.profile-info-compact {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-name-compact {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 0;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .profile-edit-btn {
@@ -71,6 +89,8 @@
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.2s ease;
+  margin-left: auto;
+  align-self: center;
 }
 
 .profile-edit-btn:hover {
@@ -531,12 +551,11 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Plan badge styling */
 .profile-plan-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.6rem;
+  padding: 0.15rem 0.6rem;
   background: color-mix(in srgb, #a855f6 10%, transparent);
   border: 1px solid #a855f6;
   border-radius: var(--radius-sm);
@@ -545,6 +564,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #a855f6;
+  vertical-align: middle;
 }
 
 .profile-plan-badge.owner {
