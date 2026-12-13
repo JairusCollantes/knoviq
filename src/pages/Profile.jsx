@@ -209,38 +209,38 @@ export default function Profile() {
                     Edit
                   </button>
                 )}
-                {editing && (
-                  <div className="profile-edit-form">
-                    <input
-                      className="input"
-                      placeholder="Name"
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    />
-                    <input
-                      className="input"
-                      placeholder="Handle (without @)"
-                      value={form.handle}
-                      onChange={(e) => setForm({ ...form, handle: e.target.value })}
-                    />
-                    <textarea
-                      className="input"
-                      placeholder="Bio"
-                      rows={3}
-                      value={form.bio}
-                      onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                    ></textarea>
-                    <div className="profile-edit-actions">
-                      <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>
-                        Cancel
-                      </button>
-                      <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>
-                        {saving ? 'Saving…' : 'Save changes'}
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
+              {editing && (
+                <div className="profile-edit-form">
+                  <input
+                    className="input"
+                    placeholder="Name"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                  <input
+                    className="input"
+                    placeholder="Handle (without @)"
+                    value={form.handle}
+                    onChange={(e) => setForm({ ...form, handle: e.target.value })}
+                  />
+                  <textarea
+                    className="input"
+                    placeholder="Bio"
+                    rows={3}
+                    value={form.bio}
+                    onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                  ></textarea>
+                  <div className="profile-edit-actions">
+                    <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>
+                      Cancel
+                    </button>
+                    <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>
+                      {saving ? 'Saving…' : 'Save changes'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
