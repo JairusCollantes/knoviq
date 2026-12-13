@@ -203,46 +203,50 @@ export default function Profile() {
                 )}
                 {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
-                {!editing && (
-                  <button className="edit-btn" type="button" onClick={startEditing}>
-                    <Pencil size={15} aria-hidden="true" />
-                    Edit
-                  </button>
-                )}
               </div>
-              {editing && (
-                <div className="profile-edit-form">
-                  <input
-                    className="input"
-                    placeholder="Name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  />
-                  <input
-                    className="input"
-                    placeholder="Handle (without @)"
-                    value={form.handle}
-                    onChange={(e) => setForm({ ...form, handle: e.target.value })}
-                  />
-                  <textarea
-                    className="input"
-                    placeholder="Bio"
-                    rows={3}
-                    value={form.bio}
-                    onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                  ></textarea>
-                  <div className="profile-edit-actions">
-                    <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>
-                      Cancel
-                    </button>
-                    <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>
-                      {saving ? 'Saving…' : 'Save changes'}
-                    </button>
-                  </div>
-                </div>
+              {!editing && (
+                <button className="edit-btn" type="button" onClick={startEditing}>
+                  <Pencil size={15} aria-hidden="true" />
+                  Edit
+                </button>
               )}
             </div>
           </section>
+
+          {editing && (
+            <section className="prof-section">
+              <h2 className="section-title">Edit Profile</h2>
+              <div className="profile-edit-form">
+                <input
+                  className="input"
+                  placeholder="Name"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
+                <input
+                  className="input"
+                  placeholder="Handle (without @)"
+                  value={form.handle}
+                  onChange={(e) => setForm({ ...form, handle: e.target.value })}
+                />
+                <textarea
+                  className="input"
+                  placeholder="Bio"
+                  rows={3}
+                  value={form.bio}
+                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                ></textarea>
+                <div className="profile-edit-actions">
+                  <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>
+                    Cancel
+                  </button>
+                  <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>
+                    {saving ? 'Saving…' : 'Save changes'}
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
 
           <section className="prof-section">
             <h2 className="section-title">Stats</h2>
