@@ -476,3 +476,31 @@
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Plan badge styling */
+.profile-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  background: color-mix(in srgb, #a855f6 10%, transparent);
+  border: 1px solid #a855f6;
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a855f6;
+}
+
+.profile-plan-badge.owner {
+  background: color-mix(in srgb, #ff2e88 10%, transparent);
+  border-color: #ff2e88;
+  color: #ff2e88;
+}
+
+.profile-plan-badge.tester {
+  background: color-mix(in srgb, #a855f6 10%, transparent);
+  border-color: #a855f6;
+  color: #a855f6;
+}
