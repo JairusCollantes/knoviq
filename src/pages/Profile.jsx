@@ -217,18 +217,21 @@ export default function Profile() {
             <section className="prof-section">
               <h2 className="section-title">Edit Profile</h2>
               <div className="profile-edit-form">
+                <label className="profile-edit-label">Name</label>
                 <input
                   className="input"
                   placeholder="Name"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                 />
+                <label className="profile-edit-label">Handle</label>
                 <input
                   className="input"
                   placeholder="Handle (without @)"
                   value={form.handle}
                   onChange={(e) => setForm({ ...form, handle: e.target.value })}
                 />
+                <label className="profile-edit-label">Bio</label>
                 <textarea
                   className="input"
                   placeholder="Bio"
