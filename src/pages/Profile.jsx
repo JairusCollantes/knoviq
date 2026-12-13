@@ -195,6 +195,11 @@ export default function Profile() {
               <div className="profile-info-compact">
                 <h3 className="profile-name-compact">{name}</h3>
                 <span className="profile-handle-compact">{handleLabel}</span>
+                {profile?.plan && profile.plan !== 'free' && (
+                  <span className="profile-plan-compact" style={{ display: 'block', fontSize: '0.8rem', color: '#666', marginTop: '4px' }}>
+                    Plan: {profile.plan}
+                  </span>
+                )}
                 {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
               </div>
