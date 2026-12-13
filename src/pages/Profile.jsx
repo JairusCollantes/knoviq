@@ -228,8 +228,8 @@ export default function Profile() {
                       <button className="btn btn-ghost" type="button" onClick={startEditing}>
                         Cancel
                       </button>
-                      <button className="btn btn-primary" type="button" onClick={save}>
-                        Save changes
+                      <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>
+                        {saving ? 'Saving…' : 'Save changes'}
                       </button>
                     </div>
                   </div>
