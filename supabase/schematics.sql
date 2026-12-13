@@ -7,8 +7,12 @@ create table if not exists public.profiles (
     handle text not null default '',
     initials text not null default '',
     bio text not null default '',
+    plan text not null default 'free',
     joined_at timestamptz not null default now()
 );
+
+-- Plan values: free (default), tester, owner
+-- Tester and owner roles bypass generation rate limits.
 
 -- Older installs may still carry the old demo defaults.
 alter table public.profiles alter column name set default '';

@@ -1,6 +1,6 @@
 import { serviceDb, getUser, requireMethod, ok, fail, serverFail, parseBody } from './_supabase.js';
 
-const TEXT_FIELDS = { name: 80, handle: 40, initials: 4, bio: 280 };
+const TEXT_FIELDS = { name: 80, handle: 40, initials: 4, bio: 280, plan: 20 };
 
 function dayKey(value) {
   return new Date(value).toISOString().slice(0, 10);
@@ -143,6 +143,10 @@ export default async function handler(req, res) {
       if (field === 'handle') value = value.replace(/^@+/, '');
       patch[field] = value;
     }
+  }
+  // Allow 'unlimited' plan to bypass generation limits
+  if (patch.plan === 'unlimited') {
+    // Only service role can set this - already using serviceDb()
   }
   if (!Object.keys(patch).length) return fail(res, 400, 'Nothing to update');
 

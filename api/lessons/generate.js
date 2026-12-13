@@ -90,15 +90,29 @@ export default async function handler(req, res) {
   const db = serviceDb();
 
   // The daily quota below is the real limit; this just stops rapid retries
-  // (failed generations refund the daily slot).
-  if (!(await consumeRateLimit(db, 'generate', user.id, 5, 600))) {
+  // (failed generations refund the daily slot). Skip for tester/owner roles.
+  const { data: profile } = await db
+    .from('profiles')
+    .select('plan')
+    .eq('id', user.id)
+    .single();
+
+  const bypassRoles = ['tester', 'owner'];
+  if (!bypassRoles.includes(profile?.plan) && !(await consumeRateLimit(db, 'generate', user.id, 5, 600))) {
     return tooMany(res, 600, 'Too many generation attempts. Wait a few minutes and try again.');
   }
 
   // Claim today's slot first so a double click can't spend two AI calls.
+  // We use a dynamic day: if they are a tester/owner, we leave it null so they can generate again.
+  const isBypass = bypassRoles.includes(profile?.plan);
   const { data: job, error: jobError } = await db
     .from('generation_jobs')
-    .insert({ user_id: user.id, topic_input: topic, status: 'pending' })
+    .insert({ 
+      user_id: user.id, 
+      topic_input: topic, 
+      status: 'pending',
+      day: isBypass ? null : new Date().toISOString().slice(0, 10) 
+    })
     .select('id')
     .single();
 
@@ -121,7 +135,13 @@ export default async function handler(req, res) {
     return fail(res, 502, 'The lesson generator failed. Your daily slot was not used - try again.');
   }
 
-  const { error: doneError } = await db.from('generation_jobs').update({ status: 'ok' }).eq('id', job.id);
+  const { error: doneError } = await db
+    .from('generation_jobs')
+    .update({ 
+      status: 'ok',
+      day: isBypass ? null : new Date().toISOString().slice(0, 10) 
+    })
+    .eq('id', job.id);
   if (doneError) console.error('[generate] could not mark job ok', doneError);
 
   return ok(res, { lesson });
