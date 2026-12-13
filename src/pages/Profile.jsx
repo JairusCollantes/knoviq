@@ -225,7 +225,7 @@ export default function Profile() {
                       onChange={(e) => setForm({ ...form, bio: e.target.value })}
                     ></textarea>
                     <div className="profile-edit-actions">
-                      <button className="btn btn-ghost" type="button" onClick={startEditing}>
+                      <button className="btn btn-ghost" type="button" onClick={() => setEditing(false)}>
                         Cancel
                       </button>
                       <button className="btn btn-primary" type="button" onClick={save} disabled={saving}>

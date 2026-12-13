@@ -85,6 +85,14 @@
   font-size: 0.95rem;
   color: var(--accent-light, #ff6aa9);
   font-weight: 600;
+  display: inline-block;
+}
+
+.profile-info-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
 }
 
 .profile-bio-compact {
