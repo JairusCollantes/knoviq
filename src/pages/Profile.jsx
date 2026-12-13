@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, Download, Flame, Target, Trash2, Trophy, Pencil, Save } from 'lucide-react';
-import { api } from '../lib/apiClient';
+import { BookOpen, Download, Flame, Target, Trash2, Trophy, Pencil } from 'lucide-react';
+import { api, invalidateApi } from '../lib/apiClient';
 import { useAuth } from '../hooks/useAuth';
 import { topicIcon } from '../lib/topicIcons';
 import './Profile.css';
@@ -43,7 +43,7 @@ export default function Profile() {
 
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', handle: '', bio: '' });
-  // const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [dangerBusy, setDangerBusy] = useState('');
   const [dangerError, setDangerError] = useState('');
@@ -106,12 +106,13 @@ export default function Profile() {
     try {
       const result = await api.updateProfile(form);
       setData((prev) => ({ ...prev, profile: result.profile }));
-      invalidateApi('/api/profile');
-      setEditing(false);
+      invalidateApi ('/api/profile');
+      setEditing (false);
+      setForm ({ name: '', handle: '', bio: '' });
     } catch (err) {
-      setError(err?.message || 'Could not save your profile.');
+      setError (err?.message || 'Could not save your profile.');
     } finally {
-      setSaving(false);
+      setSaving (false);
     }
   }
 

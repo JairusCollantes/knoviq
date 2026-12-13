@@ -1,3 +1,5 @@
+@import './components.css';
+
 .profile {
   width: 100%;
   max-width: 1440px;
@@ -95,6 +97,12 @@
 .profile-joined-compact {
   font-size: 0.85rem;
   color: #737373;
+}
+
+/* Edit button on the right side of profile hero */
+.profile-hero-compact .edit-btn {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 /* ---------- data controls ---------- */
