@@ -194,13 +194,15 @@ export default function Profile() {
             <div className="profile-hero-compact">
               <div className="avatar">{initialsOf(profile, email)}</div>
               <div className="profile-info-compact">
-                <h3 className="profile-name-compact">{name}</h3>
+                <h3 className="profile-name-compact">
+                  {name}
+                  {profile?.plan && profile.plan !== 'free' && (
+                    <span className="profile-plan-badge">
+                      {profile.plan}
+                    </span>
+                  )}
+                </h3>
                 <span className="profile-handle-compact">{handleLabel}</span>
-                {profile?.plan && profile.plan !== 'free' && (
-                  <span className="profile-plan-badge">
-                    {profile.plan}
-                  </span>
-                )}
                 {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
               </div>
