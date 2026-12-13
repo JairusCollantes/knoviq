@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, Download, Flame, Target, Trash2, Trophy } from 'lucide-react';
+import { BookOpen, Download, Flame, Target, Trash2, Trophy, Pencil, Save } from 'lucide-react';
 import { api } from '../lib/apiClient';
 import { useAuth } from '../hooks/useAuth';
 import { topicIcon } from '../lib/topicIcons';
@@ -41,8 +41,8 @@ export default function Profile() {
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
 
-  // const [editing, setEditing] = useState(false);
-  // const [form, setForm] = useState({ name: '', handle: '', bio: '' });
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState({ name: '', handle: '', bio: '' });
   // const [saving, setSaving] = useState(false);
 
   const [dangerBusy, setDangerBusy] = useState('');
@@ -88,32 +88,32 @@ export default function Profile() {
     [stats]
   );
 
-  // function startEditing() {
-  //   setForm({
-  //     name: profile?.name || '',
-  //     handle: (profile?.handle || '').replace(/^@+/, ''),
-  //     bio: profile?.bio || '',
-  //   });
-  //   setEditing(true);
-  //   setError('');
-  // }
-  // 
-  // async function save(e) {
-  //   e.preventDefault();
-  //   if (saving) return;
-  //   setSaving(true);
-  //   setError('');
-  //   try {
-  //     const result = await api.updateProfile(form);
-  //     setData((prev) => ({ ...prev, profile: result.profile }));
-  //     invalidateApi('/api/profile');
-  //     setEditing(false);
-  //   } catch (err) {
-  //     setError(err?.message || 'Could not save your profile.');
-  //   } finally {
-  //     setSaving(false);
-  //   }
-  // }
+  async function startEditing() {
+    setForm({
+      name: profile?.name || '',
+      handle: (profile?.handle || '').replace(/^@+/, ''),
+      bio: profile?.bio || '',
+    });
+    setEditing(true);
+    setError('');
+  }
+
+  async function save(e) {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    setError('');
+    try {
+      const result = await api.updateProfile(form);
+      setData((prev) => ({ ...prev, profile: result.profile }));
+      invalidateApi('/api/profile');
+      setEditing(false);
+    } catch (err) {
+      setError(err?.message || 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function downloadData() {
     if (dangerBusy) return;
@@ -202,6 +202,17 @@ export default function Profile() {
                 )}
                 {profile?.bio && <p className="profile-bio-compact">{profile.bio}</p>}
                 {joined && <span className="profile-joined-compact">Joined {joined}</span>}
+                {editing ? (
+                  <button className="edit-btn" type="button" onClick={save}>
+                    <Save size={15} aria-hidden="true" />
+                    Saving…
+                  </button>
+                ) : (
+                  <button className="edit-btn" type="button" onClick={startEditing}>
+                    <Pencil size={15} aria-hidden="true" />
+                    Edit
+                  </button>
+                )}
               </div>
             </div>
           </section>
