@@ -47,28 +47,30 @@ export default function GenerateModal({ isOpen, onClose }) {
         <h3 id="modal-title" className="modal-title">Generate a New Lesson</h3>
         {error && <p className="modal-error" role="alert">{error}</p>}
         <form onSubmit={handleSubmit} className="generate-form">
-          <input
-            id="generate-topic"
-            type="text"
-            className="search-input"
-            aria-label="Topic to learn"
-            value={topic}
-            maxLength={80}
-            placeholder="Topic to learn (e.g. the Krebs cycle)"
-            onChange={(e) => setTopic(e.target.value)}
-            disabled={submitting}
-          />
-          <select
-            className="input generate-difficulty"
-            value={difficulty}
-            disabled={submitting}
-            aria-label="Difficulty"
-            onChange={(e) => setDifficulty(e.target.value)}
-          >
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
+          <div className="generate-card">
+            <input
+              id="generate-topic"
+              type="text"
+              className="search-input"
+              aria-label="Topic to learn"
+              value={topic}
+              maxLength={80}
+              placeholder="Topic to learn (e.g. the Krebs cycle)"
+              onChange={(e) => setTopic(e.target.value)}
+              disabled={submitting}
+            />
+            <select
+              className="input generate-difficulty"
+              value={difficulty}
+              disabled={submitting}
+              aria-label="Difficulty"
+              onChange={(e) => setDifficulty(e.target.value)}
+            >
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
           <div className="generate-actions">
             <button
               type="submit"
