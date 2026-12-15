@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Search, Plus } from 'lucide-react';
 import { api, invalidateApi } from '../lib/apiClient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './GenerateModal.css';
 
-export default function GenerateModal({ isOpen, onClose }) {
+export default function GenerateModal({ onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [topic, setTopic] = useState(() => location.state?.topic || '');
@@ -45,7 +44,7 @@ export default function GenerateModal({ isOpen, onClose }) {
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={(e) => e.stopPropagation()}>
         <h3 id="modal-title" className="modal-title">Generate a New Lesson</h3>
         {error && <p className="modal-error" role="alert">{error}</p>}
-        <form onSubmit={handleSubmit} className="generate-form" style={{ margin: '0 1.5rem 1.5rem' }}>
+        <form onSubmit={handleSubmit} className="generate-form">
           <label className="generate-label" htmlFor="generate-topic">
             Topic to learn
           </label>
