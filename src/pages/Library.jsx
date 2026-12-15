@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Search, Plus, Trash2 } from 'lucide-react';
 import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
@@ -13,7 +13,7 @@ function pctOf(lesson) {
 }
 
 export default function Library() {
-  const location = useLocation();
+  // const location = useLocation();
   const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [topics, setTopics] = useState([]);
   const [lessons, setLessons] = useState([]);
