@@ -59,18 +59,18 @@ export default function GenerateModal({ isOpen, onClose }) {
               onChange={(e) => setTopic(e.target.value)}
               disabled={submitting}
             />
-            <select
-              className="input generate-difficulty"
-              value={difficulty}
-              disabled={submitting}
-              aria-label="Difficulty"
-              onChange={(e) => setDifficulty(e.target.value)}
-            >
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
           </div>
+          <select
+            className="input generate-difficulty"
+            value={difficulty}
+            disabled={submitting}
+            aria-label="Difficulty"
+            onChange={(e) => setDifficulty(e.target.value)}
+          >
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
           <div className="generate-actions">
             <button
               type="submit"
