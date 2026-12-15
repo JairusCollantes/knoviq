@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search, Plus, Trash2 } from 'lucide-react';
 import { api, invalidateApi } from '../lib/apiClient';
 import { topicIcon } from '../lib/topicIcons';
 import ContinueCard from '../components/ContinueCard';
 import DeleteModal from '../components/DeleteModal';
+import GenerateModal from '../components/GenerateModal';
 import './Library.css';
 
 function pctOf(lesson) {
@@ -13,17 +14,12 @@ function pctOf(lesson) {
 
 export default function Library() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const [search, setSearch] = useState('');
-  const [showGenerate, setShowGenerate] = useState(() => Boolean(location.state?.topic));
-  const [topicInput, setTopicInput] = useState(() => location.state?.topic || '');
-  const [difficulty, setDifficulty] = useState('beginner');
-  const [generating, setGenerating] = useState(false);
-  const [genError, setGenError] = useState('');
+  const [isGenerateOpen, setIsGenerateOpen] = useState(() => Boolean(location.state?.topic));
   const [topics, setTopics] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [status, setStatus] = useState('loading');
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
   const [deletingLesson, setDeletingLesson] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -46,23 +42,6 @@ export default function Library() {
       cancelled = true;
     };
   }, []);
-
-  async function generate(e) {
-    e.preventDefault();
-    const topic = topicInput.trim();
-    if (!topic || generating) return;
-    setGenerating(true);
-    setGenError('');
-    try {
-      const result = await api.generateLesson({ topic, difficulty });
-      invalidateApi('/api/topics');
-      invalidateApi('/api/lessons');
-      navigate(`/learn/${result.lesson.id}`);
-    } catch (err) {
-      setGenError(err?.message || 'Could not generate that lesson.');
-      setGenerating(false);
-    }
-  }
 
   async function handleDeleteLesson() {
     if (!deletingLesson || deleteBusy) return;
@@ -230,61 +209,11 @@ export default function Library() {
         </div>
       )}
 
-      {showGenerate ? (
-        <form className="generate-form" onSubmit={generate}>
-          <label className="visually-hidden" htmlFor="generate-topic">
-            Topic to learn
-          </label>
-          <input
-            id="generate-topic"
-            className="search-input"
-            value={topicInput}
-            maxLength={80}
-            autoFocus
-            placeholder="e.g. the Krebs cycle"
-            disabled={generating}
-            onChange={(e) => {
-              setTopicInput(e.target.value);
-              if (genError) setGenError('');
-            }}
-          />
-          <select
-            className="input generate-difficulty"
-            value={difficulty}
-            disabled={generating}
-            aria-label="Difficulty"
-            onChange={(e) => setDifficulty(e.target.value)}
-          >
-            <option value="beginner">Beginner</option>
-            <option value="intermediate">Intermediate</option>
-            <option value="advanced">Advanced</option>
-          </select>
-          <button type="submit" className="btn-primary generate-btn generate-submit" disabled={generating || !topicInput.trim()}>
-            {generating ? 'Generating… (~15s)' : 'Generate'}
-          </button>
-          <button
-            type="button"
-            className="generate-cancel"
-            onClick={() => {
-              setShowGenerate(false);
-              setGenError('');
-            }}
-            disabled={generating}
-          >
-            Cancel
-          </button>
-          {genError && (
-            <p className="generate-error" role="alert">
-              {genError}
-            </p>
-          )}
-        </form>
-      ) : (
-        <button type="button" className="generate-btn" onClick={() => setShowGenerate(true)}>
-          <Plus size={16} aria-hidden="true" />
-          Generate Lesson
-        </button>
-      )}
+      <GenerateModal isOpen={isGenerateOpen} onClose={() => setIsGenerateOpen(false)} />
+      <button type="button" className="generate-btn" onClick={() => setIsGenerateOpen(true)}>
+        <Plus size={16} aria-hidden="true" />
+        Generate Lesson
+      </button>
 
       {deletingLesson && (
         <DeleteModal
