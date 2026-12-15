@@ -310,11 +310,6 @@
   border-radius: var(--radius-lg);
 }
 
-.generate-form .search-input {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
 .generate-difficulty {
   padding: 0.5rem 0.6rem;
   font-size: 0.85rem;
