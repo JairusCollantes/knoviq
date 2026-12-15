@@ -71,27 +71,27 @@ export default function GenerateModal({ isOpen, onClose }) {
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
           </select>
-          <div className="generate-actions">
-            <button
-              type="submit"
-              className="btn-primary generate-btn generate-submit"
-              disabled={submitting || !topic.trim()}
-            >
-              {submitting ? 'Generating… (~15s)' : 'Generate'}
-            </button>
-            <button
-              type="button"
-              className="generate-cancel"
-              onClick={() => {
-                setError('');
-                onClose();
-              }}
-              disabled={submitting}
-            >
-              Cancel
-            </button>
-          </div>
         </form>
+        <div className="generate-actions">
+          <button
+            type="submit"
+            className="btn-primary generate-btn generate-submit"
+            disabled={submitting || !topic.trim()}
+          >
+            {submitting ? 'Generating… (~15s)' : 'Generate'}
+          </button>
+          <button
+            type="button"
+            className="generate-cancel"
+            onClick={() => {
+              setError('');
+              onClose();
+            }}
+            disabled={submitting}
+          >
+            Cancel
+          </button>
+        </div>
       </div>
     </div>
   );
