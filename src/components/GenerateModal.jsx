@@ -47,9 +47,6 @@ export default function GenerateModal({ isOpen, onClose }) {
         <h3 id="modal-title" className="modal-title">Generate a New Lesson</h3>
         {error && <p className="modal-error" role="alert">{error}</p>}
         <form onSubmit={handleSubmit} className="generate-form">
-          <label className="generate-label" htmlFor="generate-topic">
-            Topic to learn
-          </label>
           <input
             id="generate-topic"
             type="text"
@@ -57,7 +54,7 @@ export default function GenerateModal({ isOpen, onClose }) {
             aria-label="Topic to learn"
             value={topic}
             maxLength={80}
-            placeholder="e.g. the Krebs cycle"
+            placeholder="Topic to learn (e.g. the Krebs cycle)"
             onChange={(e) => setTopic(e.target.value)}
             disabled={submitting}
           />
@@ -72,24 +69,26 @@ export default function GenerateModal({ isOpen, onClose }) {
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
           </select>
-          <button
-            type="submit"
-            className="btn-primary generate-btn generate-submit"
-            disabled={submitting || !topic.trim()}
-          >
-            {submitting ? 'Generating… (~15s)' : 'Generate'}
-          </button>
-          <button
-            type="button"
-            className="generate-cancel"
-            onClick={() => {
-              setError('');
-              onClose();
-            }}
-            disabled={submitting}
-          >
-            Cancel
-          </button>
+          <div className="generate-actions">
+            <button
+              type="submit"
+              className="btn-primary generate-btn generate-submit"
+              disabled={submitting || !topic.trim()}
+            >
+              {submitting ? 'Generating… (~15s)' : 'Generate'}
+            </button>
+            <button
+              type="button"
+              className="generate-cancel"
+              onClick={() => {
+                setError('');
+                onClose();
+              }}
+              disabled={submitting}
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
     </div>

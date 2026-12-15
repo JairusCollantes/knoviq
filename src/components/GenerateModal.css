@@ -17,45 +17,54 @@
   padding: 1.5rem;
   max-width: 420px;
   width: 100%;
-  max-height: 80vh;
-  overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   animation: modal-enter 150ms var(--ease-out, ease-out);
 }
 
-@keyframes modal-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
+/* ... existing keyframes ... */
 
 .generate-form {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin: 0;
+  margin-top: 1rem;
 }
 
 .generate-label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.85rem;
-  color: var(--text-faint);
-  cursor: default;
+  display: none; /* Hide as per request */
 }
 
 .generate-form .search-input {
-  background: none;
-  border: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
   outline: none;
   color: var(--text-strong);
   font-size: 0.9rem;
   font-family: inherit;
+}
+
+/* ... existing difficulty styles ... */
+
+.generate-btn.generate-submit {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+  border: none;
+}
+
+.generate-btn.generate-submit:hover {
+  background: var(--accent-hover);
+  color: var(--surface);
+}
+
+.generate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
 }
 
 .generate-form .search-input::placeholder {
