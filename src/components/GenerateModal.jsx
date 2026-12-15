@@ -3,7 +3,7 @@ import { api, invalidateApi } from '../lib/apiClient';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './GenerateModal.css';
 
-export default function GenerateModal({ onClose }) {
+export default function GenerateModal({ isOpen, onClose }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [topic, setTopic] = useState(() => location.state?.topic || '');
@@ -13,14 +13,16 @@ export default function GenerateModal({ onClose }) {
 
   useEffect(() => {
     function onKeyDown(e) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !submitting) {
         setError('');
         onClose();
       }
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  }, [submitting, onClose]);
+
+  if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,7 +42,7 @@ export default function GenerateModal({ onClose }) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={() => onClose()}>
+    <div className="modal-backdrop" onClick={() => !submitting && onClose()}>
       <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title" onClick={(e) => e.stopPropagation()}>
         <h3 id="modal-title" className="modal-title">Generate a New Lesson</h3>
         {error && <p className="modal-error" role="alert">{error}</p>}

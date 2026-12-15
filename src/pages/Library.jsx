@@ -14,7 +14,7 @@ function pctOf(lesson) {
 
 export default function Library() {
   const location = useLocation();
-  const [isGenerateOpen, setIsGenerateOpen] = useState(() => Boolean(location.state?.topic));
+  const [isGenerateOpen, setIsGenerateOpen] = useState(false);
   const [topics, setTopics] = useState([]);
   const [lessons, setLessons] = useState([]);
   const [status, setStatus] = useState('loading');
