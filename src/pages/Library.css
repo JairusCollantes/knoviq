@@ -248,6 +248,37 @@
   background: color-mix(in srgb, var(--danger, #f87171) 12%, transparent);
 }
 
+.generate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 120ms var(--ease-spring), box-shadow 180ms var(--ease-out);
+}
+
+.generate-btn:hover {
+  border-color: var(--accent-border);
+  color: var(--text-strong);
+}
+
+.generate-btn:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.generate-btn:active:not(:disabled) {
+  transform: scale(0.98) translateY(1px);
+}
+
 @media (max-width: 768px) {
   .lib-lesson-delete {
     opacity: 0.8;
@@ -315,37 +346,6 @@
   .lib-difficulty {
     font-size: 0.58rem;
     padding: 0.2rem 0.45rem;
-  }
-
-  .generate-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0 1rem;
-    background: transparent;
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
-    color: var(--text);
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 120ms var(--ease-spring), box-shadow 180ms var(--ease-out);
-  }
-
-  .generate-btn:hover {
-    border-color: var(--accent-border);
-    color: var(--text-strong);
-  }
-
-  .generate-btn:focus-visible {
-    outline: 2px solid var(--accent-light);
-    outline-offset: 2px;
-  }
-
-  .generate-btn:active:not(:disabled) {
-    transform: scale(0.98) translateY(1px);
   }
 }
 
