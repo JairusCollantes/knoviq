@@ -1,4 +1,4 @@
-const MODEL = 'openai/gpt-oss-120b';
+const MODEL = 'kilo-auto/free';
 const DIFFICULTIES = ['beginner', 'intermediate', 'advanced'];
 
 const SYSTEM_PROMPT = `You write short interactive study lessons. Reply with a single JSON object and nothing else:
@@ -71,29 +71,47 @@ export default {
     }
     if (!DIFFICULTIES.includes(difficulty)) return json({ error: 'Unknown difficulty' }, 400);
 
-    const upstream = await fetchWithRetry('https://api.groq.com/openai/v1/chat/completions', {
+    // const upstream = await fetchWithRetry('https://api.groq.com/openai/v1/chat/completions', {
+    //   method: 'POST',
+    //   headers: {
+    //     authorization: `Bearer ${env.GROQ_API_KEY}`,
+    //     'content-type': 'application/json',
+    //   },
+    //   body: JSON.stringify({
+    //     model: MODEL,
+    //     temperature: 0.4,
+    //     max_completion_tokens: 6000,
+    //     reasoning_effort: 'low',
+    //     response_format: { type: 'json_object' },
+    //     messages: [
+    //       { role: 'system', content: SYSTEM_PROMPT },
+    //       { role: 'user', content: `Topic: ${topic}\nDifficulty: ${difficulty}` },
+    //     ],
+    //   }),
+    //   // 15 questions is a long completion; keep this under the Vercel maxDuration.
+    //   signal: AbortSignal.timeout(45000),
+    // }, { maxRetries: 2, baseDelayMs: 500, maxDelayMs: 5000 });
+
+    const upstream = await fetchWithRetry('https://api.kilo.ai/api/gateway/chat/completions', {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${env.GROQ_API_KEY}`,
         'content-type': 'application/json',
       },
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.4,
         max_completion_tokens: 6000,
-        reasoning_effort: 'low',
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           { role: 'user', content: `Topic: ${topic}\nDifficulty: ${difficulty}` },
         ],
       }),
-      // 15 questions is a long completion; keep this under the Vercel maxDuration.
       signal: AbortSignal.timeout(45000),
     }, { maxRetries: 2, baseDelayMs: 500, maxDelayMs: 5000 });
 
     if (!upstream.ok) {
-      console.error('[worker] groq failed', upstream.status, await upstream.text());
+      console.error('[worker] kilo failed', upstream.status, await upstream.text());
       return json({ error: `Generator failed (${upstream.status})` }, 502);
     }
 
