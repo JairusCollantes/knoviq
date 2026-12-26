@@ -60,16 +60,14 @@
 /* ... existing difficulty styles ... */
 
 .generate-btn.generate-submit {
-  border-style: solid;
-  border-color: var(--accent);
   background: var(--accent);
-  color: var(--surface);
+  color: var(--bg);
   border: none;
 }
 
 .generate-btn.generate-submit:hover {
-  background: var(--accent-hover);
-  color: var(--surface);
+  background: var(--accent-light);
+  color: var(--bg);
 }
 
 .generate-actions {
@@ -121,9 +119,9 @@
 }
 
 .generate-btn:hover {
-  border-color: var(--accent-border);
+  border-color: var(--accent-light);
   border-style: solid;
-  color: var(--accent);
+  color: var(--accent-light);
   background: var(--accent-soft);
 }
 
